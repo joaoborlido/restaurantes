@@ -136,7 +136,9 @@ const badge=r=>{const k=srcOf(r);return `<span class="sb ${k}" title="From ${SRC
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euro=n=>n?'€'.repeat(n):'';
 const priceTxt={1:'€ · under €15',2:'€€ · €15–30',3:'€€€ · €30–60',4:'€€€€ · €60+'};
-const state={city:'All',cuisine:'All',price:0,src:'All',ayce:false,q:'',sel:null};
+const state={city:[],cuisine:[],price:[],src:[],ayce:false,q:'',sel:null};
+const ANY=v=>v==='All'||v===0;
+const ok=(arr,x)=>!arr.length||arr.includes(x);
 
 const map=L.map('map',{zoomControl:false}).setView([39.5,-8.4],7);
 L.control.zoom({position:'bottomright'}).addTo(map);
@@ -163,13 +165,13 @@ const inPT=r=>r.lat<42.2&&r.lat>36.8&&r.lng<-6&&r.lng>-9.6;
 const cuisines=['All',...[...new Set(R.map(r=>r.cuisine))].sort((a,b)=>count('cuisine',b)-count('cuisine',a))];
 
 function chips(el,vals,key,label){
- document.getElementById(el).innerHTML=vals.map(v=>`<button class="chip${state[key]===v?' on':''}" data-k="${key}" data-v="${esc(v)}">${esc(label?label(v):v)}</button>`).join('');
+ document.getElementById(el).innerHTML=vals.map(v=>`<button class="chip${(ANY(v)?!state[key].length:state[key].includes(v))?' on':''}" data-k="${key}" data-v="${esc(v)}" aria-pressed="${ANY(v)?!state[key].length:state[key].includes(v)}">${esc(label?label(v):v)}</button>`).join('');
 }
 function drawChips(){
  chips('cities',cities,'city',v=>v==='All'?'Everywhere':v);
  const wide=matchMedia('(min-width:761px)').matches,TOP=10;
  let cv=cuisines;
- if(wide&&!state.moreFood&&cuisines.length>TOP+1){cv=cuisines.slice(0,TOP);if(!cv.includes(state.cuisine))cv=[...cv,state.cuisine];}
+ if(wide&&!state.moreFood&&cuisines.length>TOP+1){cv=cuisines.slice(0,TOP);cv=[...cv,...state.cuisine.filter(c=>!cv.includes(c))];}
  chips('cuisines',cv,'cuisine',v=>v==='All'?'Any food':v);
  if(wide&&cuisines.length>TOP+1)document.getElementById('cuisines').insertAdjacentHTML('beforeend',`<button class="chip more" data-k="more" aria-expanded="${!!state.moreFood}">${state.moreFood?'Fewer':'+ '+(cuisines.length-cv.length)+' more'}</button>`);
  chips('prices',[0,1,2,3,4],'price',v=>v?euro(v):'Any price');
@@ -179,7 +181,7 @@ function drawChips(){
 }
 function visible(){
  const q=state.q.trim().toLowerCase();
- return R.filter(r=>(state.city==='All'||r.city===state.city)&&(state.cuisine==='All'||r.cuisine===state.cuisine)&&(!state.price||r.price===state.price)&&(!state.ayce||r.ayce)&&(state.src==='All'||srcOf(r)===state.src||(state.src==='rb'&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||''].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
+ return R.filter(r=>ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||''].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
 }
 function render(fit){
  const v=visible();
@@ -189,7 +191,7 @@ function render(fit){
    <div><h3>${esc(r.name)}</h3><div class="meta">${r.rating?`<span class="st">${stars(r)}</span> · `:''}${esc(r.cuisine)}${r.price?` · <span class="price">${euro(r.price)}</span>`:''}${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
  cluster.clearLayers();cluster.addLayers(v.map(r=>markers[r.id]));
  if(fit&&v.length){
-  const pt=v.filter(inPT);const f=state.city==='All'&&pt.length?pt:v;
+  const pt=v.filter(inPT);const f=!state.city.length&&pt.length?pt:v;
   map.fitBounds(L.latLngBounds(f.map(r=>[r.lat,r.lng])).pad(.12),{maxZoom:15});
  }
 }
@@ -218,7 +220,7 @@ function close(){state.sel=null;document.getElementById('card').classList.remove
 
 document.getElementById('side').addEventListener('click',e=>{
  const ch=e.target.closest('.chip');
- if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else state[k]=k==='price'?+ch.dataset.v:ch.dataset.v;drawChips();render(true);return}
+ if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else{const v=k==='price'?+ch.dataset.v:ch.dataset.v;const a=state[k];if(ANY(v))a.length=0;else{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}}drawChips();render(true);return}
  const it=e.target.closest('.item');if(it)open(it.dataset.id);
 });
 document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)open(e.target.dataset.id)});
