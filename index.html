@@ -55,6 +55,14 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 .pin{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28);overflow:hidden;background:var(--accent);transition:transform .15s}
 .pin img{width:100%!important;height:100%!important;object-fit:cover;display:block}
 .pin.hl{transform:scale(1.25);border-color:var(--accent)}
+.pw{position:relative;width:44px;height:44px}
+.src{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.src svg{width:62%;height:62%;fill:currentColor}
+.src.tt{background:#111}.src.ig{background:linear-gradient(45deg,#f9a825,#e1306c 50%,#833ab4)}
+.pw .src{width:20px;height:20px;right:-6px;bottom:-5px}
+.th{position:relative;width:64px;height:64px}.th .src{width:22px;height:22px;right:-5px;bottom:-5px}
+#card .hero .src{width:34px;height:34px;left:12px;top:12px;border-width:2px}
+
 .clu{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 16px Outfit,Inter,sans-serif;border:3px solid #fff;box-shadow:0 0 0 6px rgba(224,82,58,.22),0 2px 6px rgba(0,0,0,.25)}
 /* detail card */
 #card{position:absolute;z-index:1000;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(40,30,20,.18);display:none}
@@ -113,6 +121,8 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 <script>
 {
 const R=(window.RESTAURANTS||[]).filter(r=>r.lat&&r.lng);
+const ICO={tt:'<svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a7.6 7.6 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.4z"/></svg>',ig:'<svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.3-3.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>'};
+const badge=r=>{const k=r.ig?'ig':'tt';return `<span class="src ${k}" title="From ${r.ig?'Instagram':'TikTok'}" aria-label="From ${r.ig?'Instagram':'TikTok'}">${ICO[k]}</span>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euro=n=>n?'€'.repeat(n):'';
 const priceTxt={1:'€ · under €15',2:'€€ · €15–30',3:'€€€ · €30–60',4:'€€€€ · €60+'};
@@ -129,7 +139,7 @@ map.addLayer(cluster);
 
 const markers={};
 R.forEach(r=>{
- const icon=L.divIcon({className:'',html:`<div class="pin" id="pin-${esc(r.id)}">${r.img?`<img src="${esc(r.img)}" alt="">`:''}</div>`,iconSize:[44,44],iconAnchor:[22,22]});
+ const icon=L.divIcon({className:'',html:`<div class="pw"><div class="pin" id="pin-${esc(r.id)}">${r.img?`<img src="${esc(r.img)}" alt="">`:''}</div>${badge(r)}</div>`,iconSize:[44,44],iconAnchor:[22,22]});
  const m=L.marker([r.lat,r.lng],{icon,title:r.name,riseOnHover:true});
  m.on('click',()=>open(r.id,false));
  markers[r.id]=m;
@@ -163,7 +173,7 @@ function render(fit){
  const v=visible();
  document.getElementById('count').textContent=v.length===R.length?`${R.length} places`:`${v.length} of ${R.length} places`;
  document.getElementById('list').innerHTML=v.length?v.map(r=>`<div class="item${state.sel===r.id?' hl':''}" data-id="${esc(r.id)}" tabindex="0" role="button">
-   ${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:'<div class="ph"></div>'}
+   <div class="th">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:'<div class="ph"></div>'}${badge(r)}</div>
    <div><h3>${esc(r.name)}</h3><div class="meta">${esc(r.cuisine)} · <span class="price">${euro(r.price)}</span>${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
  cluster.clearLayers();cluster.addLayers(v.map(r=>markers[r.id]));
  if(fit&&v.length){
@@ -176,9 +186,9 @@ function open(id,fly){
  state.sel=id;
  const c=document.getElementById('card');
  const q=encodeURIComponent(r.name+' '+(r.address||r.city));
- c.innerHTML=`<div class="hero">${r.img?`<img src="${esc(r.img)}" alt="${esc(r.name)}">`:''}<button id="x" aria-label="Close">×</button></div>
+ c.innerHTML=`<div class="hero">${r.img?`<img src="${esc(r.img)}" alt="${esc(r.name)}">`:''}${badge(r)}<button id="x" aria-label="Close">×</button></div>
  <div class="body"><h2>${esc(r.name)}</h2>
- <div class="tags"><span class="tag">${esc(r.cuisine)}</span><span class="tag p">${esc(priceTxt[r.price]||'')}</span><span class="tag">${esc(r.area||r.city)}</span>${r.ayce?`<span class="tag ay">All you can eat · ${esc(r.ayce)}</span>`:''}</div>
+ <div class="tags"><span class="tag">${esc(r.cuisine)}</span><span class="tag p">${esc(priceTxt[r.price]||'')}</span><span class="tag">From ${r.ig?'Instagram':'TikTok'}</span><span class="tag">${esc(r.area||r.city)}</span>${r.ayce?`<span class="tag ay">All you can eat · ${esc(r.ayce)}</span>`:''}</div>
  ${r.vibe?`<p class="vibe">${esc(r.vibe)}</p>`:''}
  ${r.dishes&&r.dishes.length?`<div class="lbl">Worth ordering</div><div>${esc(r.dishes.join(', '))}</div>`:''}
  ${r.address?`<div class="lbl">Address</div><div class="addr">${esc(r.address)}</div>`:''}
