@@ -25,6 +25,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-columns:400px minmax(0,1fr);overflow:hidden}
+@media(min-width:1100px){body{grid-template-columns:470px minmax(0,1fr)}}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 #side{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);height:100%;overflow:hidden;z-index:2}
 #head{padding:20px 20px 12px}
@@ -43,6 +44,8 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 .meta .ay{color:#a8341f;font-weight:500}
 #count{padding:10px 20px 6px;color:var(--soft);font-size:13px}
 #list{flex:1;overflow-y:auto;padding:0 12px 20px}
+@media(min-width:761px){#filters{flex:none;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line);padding-bottom:8px;scrollbar-width:thin}#srcs{gap:6px}#srcs .chip{padding:5px 8px;gap:4px;font-size:13px}}
+
 .item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 8px;border-radius:14px;cursor:pointer;border:1px solid transparent}
 .item:hover,.item.hl{background:var(--card);border-color:var(--line)}
 .item img,.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--chip);display:block}
@@ -109,10 +112,12 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
   <p id="sub">Places saved from TikTok, Instagram and Ruben's list</p>
   <input id="q" type="search" placeholder="Search a name, dish or area" autocomplete="off">
  </div>
+ <div id="filters">
  <div class="row" id="cities"></div>
  <div class="row" id="cuisines"></div>
  <div class="row" id="prices"></div>
  <div class="row" id="srcs"></div>
+ </div>
  <div id="count"></div>
  <div id="list"></div>
 </aside>
@@ -175,7 +180,7 @@ function drawChips(){
  chips('cuisines',cv,'cuisine',v=>v==='All'?'Any food':v);
  if(wide&&cuisines.length>TOP+1)document.getElementById('cuisines').insertAdjacentHTML('beforeend',`<button class="chip more" data-k="more" aria-expanded="${!!state.moreFood}">${state.moreFood?'Fewer':'+ '+(cuisines.length-cv.length)+' more'}</button>`);
  chips('prices',[0,1,2,3,4],'price',v=>v?euro(v):'Any price');
- chips('srcs',['All','tt','ig','rb'],'src',v=>v==='All'?'From anywhere':SRC[v]);
+ chips('srcs',['All','tt','ig','rb'],'src',v=>v==='All'?'Any source':SRC[v]);
  document.querySelectorAll('#srcs .chip').forEach(c=>{const v=c.dataset.v;if(v!=='All')c.insertAdjacentHTML('afterbegin',`<span class="sb ${v}">${ICO[v]}</span>`)});
  document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
 }
