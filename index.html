@@ -58,6 +58,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 .pw{position:relative;width:44px;height:44px}
 .src{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .src svg{width:62%;height:62%;fill:currentColor}
+#srcs .chip{display:inline-flex;align-items:center;gap:6px}#srcs .src{position:static;width:18px;height:18px;border-width:0;box-shadow:none}
 .src.tt{background:#111}.src.ig{background:linear-gradient(45deg,#f9a825,#e1306c 50%,#833ab4)}
 .pw .src{width:20px;height:20px;right:-6px;bottom:-5px}
 .th{position:relative;width:64px;height:64px}.th .src{width:22px;height:22px;right:-5px;bottom:-5px}
@@ -109,6 +110,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
  <div class="row" id="cities"></div>
  <div class="row" id="cuisines"></div>
  <div class="row" id="prices"></div>
+ <div class="row" id="srcs"></div>
  <div id="count"></div>
  <div id="list"></div>
 </aside>
@@ -126,7 +128,7 @@ const badge=r=>{const k=r.ig?'ig':'tt';return `<span class="src ${k}" title="Fro
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euro=n=>n?'€'.repeat(n):'';
 const priceTxt={1:'€ · under €15',2:'€€ · €15–30',3:'€€€ · €30–60',4:'€€€€ · €60+'};
-const state={city:'All',cuisine:'All',price:0,ayce:false,q:'',sel:null};
+const state={city:'All',cuisine:'All',price:0,src:'All',ayce:false,q:'',sel:null};
 
 const map=L.map('map',{zoomControl:false}).setView([39.5,-8.4],7);
 L.control.zoom({position:'bottomright'}).addTo(map);
@@ -163,11 +165,13 @@ function drawChips(){
  chips('cuisines',cv,'cuisine',v=>v==='All'?'Any food':v);
  if(wide&&cuisines.length>TOP+1)document.getElementById('cuisines').insertAdjacentHTML('beforeend',`<button class="chip more" data-k="more" aria-expanded="${!!state.moreFood}">${state.moreFood?'Fewer':'+ '+(cuisines.length-cv.length)+' more'}</button>`);
  chips('prices',[0,1,2,3,4],'price',v=>v?euro(v):'Any price');
+ chips('srcs',['All','tt','ig'],'src',v=>({All:'From anywhere',tt:'TikTok',ig:'Instagram'})[v]);
+ document.querySelectorAll('#srcs .chip').forEach(c=>{const v=c.dataset.v;if(v!=='All')c.insertAdjacentHTML('afterbegin',`<span class="src ${v}">${ICO[v]}</span>`)});
  document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
 }
 function visible(){
  const q=state.q.trim().toLowerCase();
- return R.filter(r=>(state.city==='All'||r.city===state.city)&&(state.cuisine==='All'||r.cuisine===state.cuisine)&&(!state.price||r.price===state.price)&&(!state.ayce||r.ayce)&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:''].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
+ return R.filter(r=>(state.city==='All'||r.city===state.city)&&(state.cuisine==='All'||r.cuisine===state.cuisine)&&(!state.price||r.price===state.price)&&(!state.ayce||r.ayce)&&(state.src==='All'||(r.ig?'ig':'tt')===state.src)&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:''].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
 }
 function render(fit){
  const v=visible();
