@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf8f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Restaurantes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>Restaurantes Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<style>
+/* VOICE everyday, calm: a personal food guide, never a dashboard
+   IDEA a folded city food map with a little stack of photo cards beside it
+   PICTURE the map itself, each place a round photo pin
+   COLOUR warm paper white, deep ink, tomato accent, soft olive support
+   TYPE Outfit for names, Inter for everything else
+   LAYOUT laptop: list 380px left, map fills the rest; phone: map on top, list as a sheet below */
+:root{color-scheme:light;--bg:#fbf8f4;--card:#ffffff;--ink:#1d1a17;--soft:#6b645c;--line:#ebe4da;--accent:#e0523a;--olive:#55613a;--chip:#f3ede4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-columns:400px minmax(0,1fr);overflow:hidden}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+#side{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);height:100%;overflow:hidden;z-index:2}
+#head{padding:20px 20px 12px}
+#head h1{font-size:30px;line-height:1.05}
+#head p{margin:4px 0 0;color:var(--soft);font-size:14px}
+#q{width:100%;margin-top:14px;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#q:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:6px;overflow-x:auto;padding:10px 20px 2px;scrollbar-width:none}
+@media(min-width:761px){.row{flex-wrap:wrap;overflow:visible;padding-top:8px}.row .chip{min-height:32px;padding:5px 11px;font-size:13.5px}.chip.ay{margin-left:0}.chip.more{border-style:dashed;color:var(--soft)}}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:36px}
+.chip:hover{border-color:#d6ccbe}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.ay{margin-left:8px}
+.tag.ay{background:#fde4dd;color:#a8341f}
+.meta .ay{color:#a8341f;font-weight:500}
+#count{padding:10px 20px 6px;color:var(--soft);font-size:13px}
+#list{flex:1;overflow-y:auto;padding:0 12px 20px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 8px;border-radius:14px;cursor:pointer;border:1px solid transparent}
+.item:hover,.item.hl{background:var(--card);border-color:var(--line)}
+.item img,.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--chip);display:block}
+.item h3{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{color:var(--olive);font-weight:600}
+.empty{padding:30px 10px;color:var(--soft);text-align:center}
+#map{height:100%;background:#eae6df}
+/* pins */
+.pin{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28);overflow:hidden;background:var(--accent);transition:transform .15s}
+.pin img{width:100%!important;height:100%!important;object-fit:cover;display:block}
+.pin.hl{transform:scale(1.25);border-color:var(--accent)}
+.clu{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 16px Outfit,Inter,sans-serif;border:3px solid #fff;box-shadow:0 0 0 6px rgba(224,82,58,.22),0 2px 6px rgba(0,0,0,.25)}
+/* detail card */
+#card{position:absolute;z-index:1000;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(40,30,20,.18);display:none}
+#card.open{display:block;animation:up .22s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#card.open{animation:none}.pin{transition:none}}
+#card .hero{position:relative;aspect-ratio:4/3;background:var(--chip)}
+#card .hero img{width:100%;height:100%;object-fit:cover;display:block;border-radius:20px 20px 0 0}
+#x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+#card .body{padding:16px 20px 20px}
+#card h2{font-size:26px;line-height:1.1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.tag{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;white-space:nowrap}
+.tag.p{color:var(--olive)}
+#card .vibe{margin:0 0 10px}
+#card .lbl{font-size:13px;color:var(--soft);margin:12px 0 2px}
+#card .addr{font-size:14px}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1;text-align:center;text-decoration:none;font:600 14px Inter,sans-serif;padding:12px 10px;border-radius:12px;white-space:nowrap}
+.btn.a{background:var(--ink);color:#fff}
+.btn.b{background:var(--chip);color:var(--ink)}
+.src{font-size:12px;color:var(--soft);margin-top:12px}
+.leaflet-control-attribution{font-size:10px}
+@media(max-width:760px){
+ body{grid-template-columns:1fr;grid-template-rows:46svh minmax(0,1fr)}
+ #map{grid-row:1}
+ #side{grid-row:2;border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;margin-top:-14px}
+ #head{padding:14px 16px 6px}#head h1{font-size:24px}
+ .row{padding:8px 16px 2px}#count{padding:8px 16px 4px}#list{padding:0 8px 16px}
+ .leaflet-top{top:env(safe-area-inset-top)}
+ #list{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+ #card{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-height:78svh;position:fixed}
+ #card .hero{aspect-ratio:16/10}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+ <div id="head">
+  <h1>Restaurantes</h1>
+  <p id="sub">Places saved from TikTok and Instagram</p>
+  <input id="q" type="search" placeholder="Search a name, dish or area" autocomplete="off">
+ </div>
+ <div class="row" id="cities"></div>
+ <div class="row" id="cuisines"></div>
+ <div class="row" id="prices"></div>
+ <div id="count"></div>
+ <div id="list"></div>
+</aside>
+<main id="map"></main>
+<article id="card" aria-live="polite"></article>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const R=(window.RESTAURANTS||[]).filter(r=>r.lat&&r.lng);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro=n=>n?'€'.repeat(n):'';
+const priceTxt={1:'€ · under €15',2:'€€ · €15–30',3:'€€€ · €30–60',4:'€€€€ · €60+'};
+const state={city:'All',cuisine:'All',price:0,ayce:false,q:'',sel:null};
+
+const map=L.map('map',{zoomControl:false}).setView([39.5,-8.4],7);
+L.control.zoom({position:'bottomright'}).addTo(map);
+const esri='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+L.tileLayer(esri+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles &copy; Esri'}).addTo(map);
+L.tileLayer(esri+'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(map);
+const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,
+ iconCreateFunction:c=>L.divIcon({className:'',html:`<div class="clu">${c.getChildCount()}</div>`,iconSize:[46,46],iconAnchor:[23,23]})});
+map.addLayer(cluster);
+
+const markers={};
+R.forEach(r=>{
+ const icon=L.divIcon({className:'',html:`<div class="pin" id="pin-${esc(r.id)}">${r.img?`<img src="${esc(r.img)}" alt="">`:''}</div>`,iconSize:[44,44],iconAnchor:[22,22]});
+ const m=L.marker([r.lat,r.lng],{icon,title:r.name,riseOnHover:true});
+ m.on('click',()=>open(r.id,false));
+ markers[r.id]=m;
+});
+
+const count=(k,v)=>R.filter(r=>r[k]===v).length;
+const ORDER=['Porto area','Braga & Minho','Trás-os-Montes','Centre','Lisbon area','Basque Country','Madrid','Narbonne','Paris','London'];
+const rank=c=>{const i=ORDER.indexOf(c);return i<0?99:i};
+const cities=['All',...[...new Set(R.map(r=>r.city))].sort((a,b)=>rank(a)-rank(b))];
+const inPT=r=>r.lat<42.2&&r.lng<-6;
+const cuisines=['All',...[...new Set(R.map(r=>r.cuisine))].sort((a,b)=>count('cuisine',b)-count('cuisine',a))];
+
+function chips(el,vals,key,label){
+ document.getElementById(el).innerHTML=vals.map(v=>`<button class="chip${state[key]===v?' on':''}" data-k="${key}" data-v="${esc(v)}">${esc(label?label(v):v)}</button>`).join('');
+}
+function drawChips(){
+ chips('cities',cities,'city',v=>v==='All'?'Everywhere':v);
+ const wide=matchMedia('(min-width:761px)').matches,TOP=10;
+ let cv=cuisines;
+ if(wide&&!state.moreFood&&cuisines.length>TOP+1){cv=cuisines.slice(0,TOP);if(!cv.includes(state.cuisine))cv=[...cv,state.cuisine];}
+ chips('cuisines',cv,'cuisine',v=>v==='All'?'Any food':v);
+ if(wide&&cuisines.length>TOP+1)document.getElementById('cuisines').insertAdjacentHTML('beforeend',`<button class="chip more" data-k="more" aria-expanded="${!!state.moreFood}">${state.moreFood?'Fewer':'+ '+(cuisines.length-cv.length)+' more'}</button>`);
+ chips('prices',[0,1,2,3,4],'price',v=>v?euro(v):'Any price');
+ document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
+}
+function visible(){
+ const q=state.q.trim().toLowerCase();
+ return R.filter(r=>(state.city==='All'||r.city===state.city)&&(state.cuisine==='All'||r.cuisine===state.cuisine)&&(!state.price||r.price===state.price)&&(!state.ayce||r.ayce)&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:''].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
+}
+function render(fit){
+ const v=visible();
+ document.getElementById('count').textContent=v.length===R.length?`${R.length} places`:`${v.length} of ${R.length} places`;
+ document.getElementById('list').innerHTML=v.length?v.map(r=>`<div class="item${state.sel===r.id?' hl':''}" data-id="${esc(r.id)}" tabindex="0" role="button">
+   ${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:'<div class="ph"></div>'}
+   <div><h3>${esc(r.name)}</h3><div class="meta">${esc(r.cuisine)} · <span class="price">${euro(r.price)}</span>${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
+ cluster.clearLayers();cluster.addLayers(v.map(r=>markers[r.id]));
+ if(fit&&v.length){
+  const pt=v.filter(inPT);const f=state.city==='All'&&pt.length?pt:v;
+  map.fitBounds(L.latLngBounds(f.map(r=>[r.lat,r.lng])).pad(.12),{maxZoom:15});
+ }
+}
+function open(id,fly){
+ const r=R.find(x=>x.id===id);if(!r)return;
+ state.sel=id;
+ const c=document.getElementById('card');
+ const q=encodeURIComponent(r.name+' '+(r.address||r.city));
+ c.innerHTML=`<div class="hero">${r.img?`<img src="${esc(r.img)}" alt="${esc(r.name)}">`:''}<button id="x" aria-label="Close">×</button></div>
+ <div class="body"><h2>${esc(r.name)}</h2>
+ <div class="tags"><span class="tag">${esc(r.cuisine)}</span><span class="tag p">${esc(priceTxt[r.price]||'')}</span><span class="tag">${esc(r.area||r.city)}</span>${r.ayce?`<span class="tag ay">All you can eat · ${esc(r.ayce)}</span>`:''}</div>
+ ${r.vibe?`<p class="vibe">${esc(r.vibe)}</p>`:''}
+ ${r.dishes&&r.dishes.length?`<div class="lbl">Worth ordering</div><div>${esc(r.dishes.join(', '))}</div>`:''}
+ ${r.address?`<div class="lbl">Address</div><div class="addr">${esc(r.address)}</div>`:''}
+ <div class="btns"><a class="btn a" href="${esc(r.ig||r.tiktok)}" target="_blank" rel="noopener">${r.ig?'Watch on Instagram':'Watch the TikTok'}</a><a class="btn b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Directions</a></div>
+ ${r.note?`<div class="src">${esc(r.note)}</div>`:''}</div>`;
+ c.classList.add('open');
+ document.getElementById('x').onclick=close;
+ document.querySelectorAll('.item').forEach(e=>e.classList.toggle('hl',e.dataset.id===id));
+ const nudge=()=>{if(innerWidth>760){const cw=c.offsetWidth+40;if(map.getSize().x>cw+120)map.panBy([cw/2,0],{animate:true})}};
+ if(fly!==false)cluster.zoomToShowLayer(markers[id],()=>{map.setView([r.lat,r.lng],Math.max(map.getZoom(),14),{animate:false});nudge()});
+ else{const p=map.latLngToContainerPoint([r.lat,r.lng]);if(innerWidth>760&&p.x>map.getSize().x-c.offsetWidth-40){map.panTo([r.lat,r.lng],{animate:false});nudge()}}
+}
+function close(){state.sel=null;document.getElementById('card').classList.remove('open');document.querySelectorAll('.item.hl').forEach(e=>e.classList.remove('hl'))}
+
+document.getElementById('side').addEventListener('click',e=>{
+ const ch=e.target.closest('.chip');
+ if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else state[k]=k==='price'?+ch.dataset.v:ch.dataset.v;drawChips();render(true);return}
+ const it=e.target.closest('.item');if(it)open(it.dataset.id);
+});
+document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)open(e.target.dataset.id)});
+document.getElementById('list').addEventListener('mouseover',e=>{const it=e.target.closest('.item');document.querySelectorAll('.pin.hl').forEach(p=>p.classList.remove('hl'));if(it){const p=document.getElementById('pin-'+it.dataset.id);if(p)p.classList.add('hl')}});
+matchMedia('(min-width:761px)').addEventListener('change',drawChips);
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value;render(true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+map.on('click',close);
+
+document.getElementById('sub').textContent=`${R.length} places saved from TikTok and Instagram`;
+drawChips();render(true);
+}
+</script>
+</body>
+</html>
