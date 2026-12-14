@@ -78,7 +78,7 @@ def area(addr, c):
 GENERIC = {'restaurante', 'restaurant', 'bar', 'the', 'das', 'dos', 'casa', 'braga', 'porto', 'steakhouse', 'café', 'cafe', 'tasca', 'adega',
            'taberna', 'cervejaria', 'pizzaria', 'sushi', 'burger', 'burgers', 'lda', 'lisboa', 'coffee', 'grill', 'house'}
 src = open(SITE + 'data.js', encoding='utf-8').read()
-ex = [(m.group(1), m.group(2), float(m.group(3)), float(m.group(4))) for m in re.finditer(r'\{id:"([^"]+)",name:"([^"]+)".*?lat:(-?[\d.]+),lng:(-?[\d.]+)', src, re.S)]
+ex = [(m.group(1), m.group(2), float(m.group(3)), float(m.group(4))) for m in re.finditer(r'\{id:"([^"]+)",[^\n]*?\bname:"([^"]+)".*?lat:(-?[\d.]+),lng:(-?[\d.]+)', src, re.S)]
 # Google place id (gm) of own places: the surest duplicate check, since approx pins can be far off
 ex_gm = dict((gm, pid) for pid, gm in re.findall(r'\{id:"([^"]+)"[^\n]*?\bgm:"(\d+)"', src))
 

@@ -43,7 +43,9 @@ and reading the place panel; results were checked by distance (matches over ~3 k
 - Own places without a Google rating: Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café,
   Marché aux Puces de Saint-Ouen (a flea market), Cortesia (Google's match was 10 km away, dropped).
 - Parque Güell is on Ruben's list but is a park.
-- Ruben's list: 4 places without a photo, 5 without a rating, ~108 without a price.
+- Ruben's list: 108 places without a price: Google lists none for them (checked 2026-12-14, also on the Maps page itself).
+  2 without a photo or rating: Ericks Pankakor (no longer on Google) and Restaurante Torrão (its Google listing is empty;
+  a "Torrão" in Valdigem is 6.3 km from the pin, see D-07). R. Conselheiro Januário 151 is a street address, so no rating.
 - Google's internal endpoints can change; `google_fetch.js` documents the field positions as of Dec 2026.
 
 ## Ideas and plans
