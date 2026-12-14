@@ -24,7 +24,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-06 | Open now | doing | Filter by opening hours. Needs hours fetched from Google first (see D-06). |
+| | | | No open tickets. |
 
 ## D: Data
 | ID | Title | Status | Notes |
@@ -58,3 +58,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | F-05 | Surprise me: button on the map opens a random place from the current filters | 2026-12-14 |
 | F-04 | Share a place: Share button on the card (phone share menu, or copies the link on PC); `#p=<id>` links open that card | 2026-12-14 |
 | D-06 | Opening hours: 634 of 671 places, in `hours.js` (built by `tools/build_hours.py`) | 2026-12-14 |
+| F-06 | Open now: filter chip, Open/Closed in the list, today's status and the week's hours on the card (in each place's own time zone) | 2026-12-14 |
