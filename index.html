@@ -31,7 +31,9 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 #head{padding:20px 20px 12px}
 #head h1{font-size:30px;line-height:1.05}
 #head p{margin:4px 0 0;color:var(--soft);font-size:14px}
-#q{width:100%;margin-top:14px;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.srow{display:flex;gap:8px;margin-top:14px}
+#ftog{display:none}
+#q{width:100%;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 #q:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;gap:6px;overflow-x:auto;padding:10px 20px 2px;scrollbar-width:none}
 @media(min-width:761px){.row{flex-wrap:wrap;overflow:visible;padding-top:8px}.row .chip{min-height:32px;padding:5px 11px;font-size:13.5px}.chip.ay{margin-left:0}.chip.more{border-style:dashed;color:var(--soft)}}
@@ -109,6 +111,12 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
  #map{grid-row:1}
  #side{grid-row:2;border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;margin-top:-14px}
  #head{padding:14px 16px 6px}#head h1{font-size:24px}
+ /* phone: filters fold away behind a button so the list has room */
+ .srow{margin-top:10px}
+ #ftog{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 14px}
+ #filters{display:none;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line);padding-bottom:6px}
+ body.fopen #filters{display:block}
+ #list{flex:1 0 120px}
  .row{padding:8px 16px 2px}#bar{padding:5px 16px 3px;gap:6px}#msg{margin:0 16px 6px}#list{padding:0 8px 16px}
  .leaflet-top{top:env(safe-area-inset-top)}
  #list{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
@@ -122,7 +130,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
  <div id="head">
   <h1>Restaurantes</h1>
   <p id="sub">Places saved from TikTok, Instagram and Ruben's list</p>
-  <input id="q" type="search" placeholder="Search a name, dish or area" autocomplete="off">
+  <div class="srow"><input id="q" type="search" placeholder="Search a name, dish or area" autocomplete="off"><button id="ftog" class="chip" aria-expanded="false" aria-controls="filters">Filters</button></div>
  </div>
  <div id="filters">
  <div class="row" id="cities"></div>
@@ -219,6 +227,8 @@ function drawChips(){
  document.getElementById('rates').innerHTML=[0,4,4.5,4.8].map(v=>`<button class="chip${state.minR===v?' on':''}" data-k="minR" data-v="${v}" aria-pressed="${state.minR===v}">${v?'★ '+v.toFixed(1)+'+':'Any rating'}</button>`).join('');
  chips('srcs',['All','tt','ig','rb'],'src',v=>v==='All'?'Any source':SRC[v]);
  document.querySelectorAll('#srcs .chip').forEach(c=>{const v=c.dataset.v;if(v!=='All')c.insertAdjacentHTML('afterbegin',`<span class="sb ${v}">${ICO[v]}</span>`)});
+ const nf=state.city.length+state.cuisine.length+state.price.length+state.src.length+(state.ayce?1:0)+(state.minR?1:0);
+ const ft=document.getElementById('ftog');ft.textContent=nf?`Filters · ${nf}`:'Filters';ft.classList.toggle('on',nf>0);
  document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
 }
 function visible(){
@@ -291,6 +301,7 @@ function locate(){
  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 document.getElementById('near').addEventListener('click',locate);
+document.getElementById('ftog').addEventListener('click',e=>{const o=document.body.classList.toggle('fopen');e.currentTarget.setAttribute('aria-expanded',o)});
 document.getElementById('sort').addEventListener('change',e=>{
  state.sort=e.target.value;
  if(state.sort==='dist'&&!state.me){locate();return}

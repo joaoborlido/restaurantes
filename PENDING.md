@@ -42,7 +42,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## S: Design
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| S-01 | Phone list is squeezed | planned | On a 375×812 phone the filters fill the bottom sheet and the list gets only ~20px. Collapse the filters behind a button, or let the whole sheet scroll. |
+| | | | No tickets yet. |
 
 ## M: Maintenance
 | ID | Title | Status | Notes |
@@ -57,3 +57,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | (before tickets) | Ruben's list, Google ratings, source filter, multi-select filters, scrolling filters on PC, rating filter, descriptions | 2026-12-14 |
 | F-01 | "Near me": button finds you, shows a blue dot, sorts by distance and shows km on each place | 2026-12-14 |
 | F-02 | Sort the list: by region, top rated, most reviews, nearest | 2026-12-14 |
+| S-01 | Phone list is squeezed: filters now fold behind a "Filters" button on phone (shows how many are on) | 2026-12-14 |
