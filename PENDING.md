@@ -30,7 +30,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | ID | Title | Status | Notes |
 |---|---|---|---|
 | D-01 | Ratings for 8 own places | idea | Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café, Marché aux Puces (flea market), Cortesia. Needs a manual check of the right Google place. |
-| D-03 | Parque Güell | idea | It's a park, not a restaurant: remove it or label it. Ask the user. |
 
 ## S: Design
 | ID | Title | Status | Notes |
@@ -59,3 +58,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-02 | Duplicates: Shoyu Noodle Bar, Três Pipos and Los Pepes showed twice; now one entry each (exact pin, "Also on Ruben's list"). Dedupe matches Google ids first | 2026-12-14 |
 | D-04 | Missing photos and ratings: filled Semente and Aqui às 5 from Google. The 108 missing prices aren't on Google; Ericks Pankakor is gone from Google; Torrão is D-07 | 2026-12-14 |
 | D-07 | Restaurante Torrão: now the Valdigem listing (pin, photo, ★ 4.3, hours, description) | 2026-12-14 |
+| D-03 | Parque Güell removed (it's a park); kept out of rebuilds by `SKIP` in `tools/build_ruben.py` | 2026-12-14 |

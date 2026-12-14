@@ -87,7 +87,10 @@ def dist(a, b, c, d): return math.hypot((a - c) * 111000, (b - d) * 111000 * mat
 def toks(s): return {w for w in re.findall(r'[a-zà-ÿ]{3,}', s.lower())} - GENERIC
 
 
-out, dups, seen = [], [], set()
+# Places on Ruben's list that aren't food places, left off the map (Google cid). See PENDING.md.
+SKIP = {'9915250311879642712': 'Parque Güell (a park; removed in D-03)'}
+
+out, dups, seen = [], [], set(SKIP)
 for n, lat, lng, cat, rat, rev, pr, ph, cid, addr in rows:
     lat, lng = float(lat), float(lng)
     if cid in seen: continue
