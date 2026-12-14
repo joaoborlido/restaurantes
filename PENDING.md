@@ -29,7 +29,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## D: Data
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| D-01 | Ratings for 8 own places | idea | Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café, Marché aux Puces (flea market), Cortesia. Needs a manual check of the right Google place. |
+| D-08 | Bap Mokja closed | idea | Google lists BapMokja (Braga) as permanently closed. Remove it from the map, or keep it with a note? Ask the user. |
 
 ## S: Design
 | ID | Title | Status | Notes |
@@ -59,3 +59,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-04 | Missing photos and ratings: filled Semente and Aqui às 5 from Google. The 108 missing prices aren't on Google; Ericks Pankakor is gone from Google; Torrão is D-07 | 2026-12-14 |
 | D-07 | Restaurante Torrão: now the Valdigem listing (pin, photo, ★ 4.3, hours, description) | 2026-12-14 |
 | D-03 | Parque Güell removed (it's a park); kept out of rebuilds by `SKIP` in `tools/build_ruben.py` | 2026-12-14 |
+| D-01 | Ratings for own places: Gema, Complexo (temporarily closed), Cortesia (also on Ruben's list, was shown twice), Marché aux Puces, The Bus Café. Solya and Bread n' Beef aren't on Google; Bap Mokja is D-08 | 2026-12-14 |

@@ -6,7 +6,7 @@ Live: https://joaoborlido.github.io/restaurantes/ (GitHub Pages from `main`, rep
 ## Files
 - `index.html`: all UI, CSS and JS (filters, list, pins, detail card, phone bottom-sheet layout ≤760px).
 - `data.js`: `window.RESTAURANTS`, the user's own 74 places from TikTok and Instagram (hand-curated: vibe, dishes, note).
-- `ruben.js`: `window.RUBEN`, 593 places from Ruben Freitas's shared Google Maps list. **Generated**: don't hand-edit; rebuild with `tools/` (see NOTES.md).
+- `ruben.js`: `window.RUBEN`, 592 places from Ruben Freitas's shared Google Maps list. **Generated**: don't hand-edit; rebuild with `tools/` (see NOTES.md).
 - `img/` (TikTok frames), `img/food/` (Instagram and Basque photos). Ruben's photos are linked from Google, not stored.
 - `NOTES.md`: how the data was fetched and known gaps. Read it before data work.
 - `PENDING.md`: the backlog. Work lines, tickets (`F-01`…), status and branch names. Read it when the user asks what's next or for a new feature.

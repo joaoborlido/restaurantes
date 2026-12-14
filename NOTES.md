@@ -9,10 +9,10 @@ Last updated: 2026-12-14.
 | User's TikTok "restaurantes" folder | `data.js` (has `tiktok`) | 59 | TikTok |
 | User's Instagram saved posts | `data.js` (has `ig`) | 15 | Instagram |
 | Opening hours from Google Maps | `hours.js` (generated) | see below | - |
-| Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 593 | red map pin |
+| Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 592 | red map pin |
 
-9 of Ruben's places were already on the map; they stay in `data.js` with `alsoRb:true` and show "Also on Ruben's list":
-António, Tasca do Paiol, Porinhos, O Velho Eurico, Sara Melissa, Garden Braga Café, Shoyu Noodle Bar, Três Pipos, Los Pepes.
+10 of Ruben's places were already on the map; they stay in `data.js` with `alsoRb:true` and show "Also on Ruben's list":
+António, Tasca do Paiol, Porinhos, O Velho Eurico, Sara Melissa, Garden Braga Café, Shoyu Noodle Bar, Três Pipos, Los Pepes, Cortesia.
 `build_ruben.py` matches duplicates by Google place id (`gm`) first, then by distance (<250 m) plus a shared name word.
 
 ## Fields
@@ -40,8 +40,10 @@ Ratings for the user's own places were looked up by opening `google.com/maps/sea
 and reading the place panel; results were checked by distance (matches over ~3 km were dropped).
 
 ## Known gaps
-- Own places without a Google rating: Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café,
-  Marché aux Puces de Saint-Ouen (a flea market), Cortesia (Google's match was 10 km away, dropped).
+- Own places without a Google rating (checked 2026-12-14): Solya (not on Google; the only Korean place in Arrábida Shopping
+  is "Seoul Chicken"), Bread n' Beef (not on Google), Bap Mokja (Google lists it as permanently closed, see D-08).
+  Cortesia: Google's pin is 10 km off, but the name and street address match, so its rating is used with our pin.
+  Complexo Steak House: Google lists it as temporarily closed and shows no hours (noted on its card).
 - Parque Güell is on Ruben's list but is a park: left off the map (`SKIP` in `tools/build_ruben.py`), so 602 of his 603 show.
 - Ruben's list: 108 places without a price: Google lists none for them (checked 2026-12-14, also on the Maps page itself).
   Ericks Pankakor has no photo or rating (no longer on Google). R. Conselheiro Januário 151 is a street address, so no rating.
