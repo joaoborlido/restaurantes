@@ -60,6 +60,9 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 .mk.want.on{background:#fde4dd;border-color:#f3b5a6;color:#a8341f}.mk.want.on svg{fill:currentColor}
 .mk.been.on{background:#e6ead9;border-color:#c3cba8;color:var(--olive)}
 .item h3 .mi{display:inline-block;margin-right:5px;font-size:14px}.mi.want{color:var(--accent)}.mi.been{color:var(--olive)}
+#lucky{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14px Inter,sans-serif;padding:0 16px;min-height:44px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#lucky svg{width:18px;height:18px;fill:currentColor}
+#lucky:hover{background:#3a342e}
 .me{width:18px;height:18px;border-radius:50%;background:#2a7de1;border:3px solid #fff;box-shadow:0 0 0 6px rgba(42,125,225,.22),0 1px 4px rgba(0,0,0,.35)}
 #list{flex:1;overflow-y:auto;padding:0 12px 20px}
 @media(min-width:761px){#filters{flex:none;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line);padding-bottom:8px;scrollbar-width:thin}#srcs{gap:6px}#srcs .chip{padding:5px 8px;gap:4px;font-size:13px}}
@@ -267,6 +270,7 @@ function render(fit){
    <div><h3>${markIcon(r)}${esc(r.name)}</h3><div class="meta">${state.me?`<span class="km">${kmTxt(km(r))}</span> · `:''}${r.rating?`<span class="st">${stars(r)}</span> · `:''}${esc(r.cuisine)}${r.price?` · <span class="price">${euro(r.price)}</span>`:''}${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
  cluster.clearLayers();cluster.addLayers(v.map(r=>markers[r.id]));
  document.getElementById('list').scrollTop=0;
+ if(fit)document.getElementById('msg').textContent='';
  if(fit&&v.length&&state.sort==='dist'&&state.me){fitNear(v);return}
  if(fit&&v.length){
   const pt=v.filter(inPT);const f=!state.city.length&&pt.length?pt:v;
@@ -332,6 +336,24 @@ function locate(){
  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 document.getElementById('near').addEventListener('click',locate);
+
+// Surprise me: open a random place from what the filters show
+const Lucky=L.Control.extend({options:{position:'bottomright'},onAdd(){
+ const b=L.DomUtil.create('button');b.id='lucky';b.type='button';
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Surprise me';
+ L.DomEvent.disableClickPropagation(b);
+ L.DomEvent.on(b,'click',()=>{
+  const v=visible();
+  if(!v.length){say('Nothing matches your filters, so there is nothing to pick from.');return}
+  say('');
+  const pool=v.length>1?v.filter(r=>r.id!==state.sel):v;
+  const r=pool[Math.floor(Math.random()*pool.length)];
+  open(r.id);
+  const it=document.querySelector(`.item[data-id="${CSS.escape(r.id)}"]`);if(it){const l=document.getElementById('list');l.scrollTop+=it.getBoundingClientRect().top-l.getBoundingClientRect().top-8}
+ });
+ return b;
+}});
+new Lucky().addTo(map);
 document.getElementById('ftog').addEventListener('click',e=>{const o=document.body.classList.toggle('fopen');e.currentTarget.setAttribute('aria-expanded',o)});
 document.getElementById('sort').addEventListener('change',e=>{
  state.sort=e.target.value;
