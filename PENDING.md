@@ -24,7 +24,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-07 | Search box | planned | Type a name, area or dish; matches show in the list and the pin opens. Must work well on phone |
+| F-07 | Search box | doing | Type a name, area or dish; matches show in the list and the pin opens. Must work well on phone |
 | F-08 | Back up Want to go / Been there | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
 
 ## D: Data
