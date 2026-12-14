@@ -33,7 +33,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-02 | Shoyu Noodle Bar shows twice | idea | Mark it `alsoRb` in `data.js` and drop it from `ruben.js` (fix the dedupe in `tools/build_ruben.py`). |
 | D-03 | Parque Güell | idea | It's a park, not a restaurant: remove it or label it. Ask the user. |
 | D-04 | Missing prices and photos | idea | ~108 of Ruben's places have no price, 4 no photo, 5 no rating. |
-| D-05 | Refresh Ruben's list | idea | Pull places he added since Dec 2026; fetch details only for new ones. See NOTES.md for the steps. |
 
 ## S: Design
 | ID | Title | Status | Notes |
