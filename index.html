@@ -69,7 +69,14 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 .mk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mk.want.on{background:#fde4dd;border-color:#f3b5a6;color:#a8341f}.mk.want.on svg{fill:currentColor}
 .mk.been.on{background:#e6ead9;border-color:#c3cba8;color:var(--olive)}
-.item h3 .mi{display:inline-block;margin-right:5px;font-size:14px}.mi.want{color:var(--accent)}.mi.been{color:var(--olive)}
+.item h3 .mi{display:inline-block;margin-right:5px;font-size:14px}.mi.want{color:var(--accent)}.mi.been{color:var(--olive)}.mi.nt{color:var(--soft)}
+/* my own note */
+.note{margin:12px 0 2px}
+.note .nh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--soft);margin-bottom:4px}
+.note .nh b{font-weight:600;color:var(--ink)}
+.note textarea{display:block;width:100%;min-height:64px;resize:vertical;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.note textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.note .ns{transition:opacity .3s}.note .ns:empty{opacity:0}
 #lucky{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14px Inter,sans-serif;padding:0 16px;min-height:44px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #lucky svg{width:18px;height:18px;fill:currentColor}
 #lucky:hover{background:#3a342e}
@@ -277,7 +284,13 @@ function toggleMark(id,k){
 }
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const markIcon=r=>marks.been.has(r.id)?'<span class="mi been" title="Been there">✓</span>':marks.want.has(r.id)?'<span class="mi want" title="Want to go">♥</span>':'';
+// My own notes: short private text per place, also saved on this device only
+const NT_KEY='restaurantes.notes.v1',NT_MAX=500;
+const notes=(()=>{try{const n=JSON.parse(localStorage.getItem(NT_KEY));return n&&typeof n==='object'?n:{}}catch(e){return{}}})();
+const saveNotes=()=>{try{localStorage.setItem(NT_KEY,JSON.stringify(notes));return true}catch(e){return false}};
+const noteChip=()=>'✎ With a note · '+Object.keys(notes).length;
+function setNote(id,t){t=t.slice(0,NT_MAX);if(t.trim())notes[id]=t;else delete notes[id];return saveNotes()}
+const markIcon=r=>(marks.been.has(r.id)?'<span class="mi been" title="Been there">✓</span>':marks.want.has(r.id)?'<span class="mi want" title="Want to go">♥</span>':'')+(notes[r.id]?'<span class="mi nt" title="You have a note">✎</span>':'');
 state.mine='';
 
 function chips(el,vals,key,label){
@@ -294,7 +307,7 @@ function drawChips(){
  document.getElementById('rates').innerHTML=[0,4,4.5,4.8].map(v=>`<button class="chip${state.minR===v?' on':''}" data-k="minR" data-v="${v}" aria-pressed="${state.minR===v}">${v?'★ '+v.toFixed(1)+'+':'Any rating'}</button>`).join('')+`<button class="chip ay${state.openNow?' on':''}" data-k="openNow" aria-pressed="${state.openNow}">Open now</button>`;
  chips('srcs',['All','tt','ig','rb'],'src',v=>v==='All'?'Any source':SRC[v]);
  document.querySelectorAll('#srcs .chip').forEach(c=>{const v=c.dataset.v;if(v!=='All')c.insertAdjacentHTML('afterbegin',`<span class="sb ${v}">${ICO[v]}</span>`)});
- document.getElementById('mine').innerHTML=[['','Any place'],['want','♥ Want to go · '+marks.want.size],['been','✓ Been there · '+marks.been.size],['notbeen','Not been yet']].map(([v,t])=>`<button class="chip${state.mine===v?' on':''}" data-k="mine" data-v="${v}" aria-pressed="${state.mine===v}">${t}</button>`).join('');
+ document.getElementById('mine').innerHTML=[['','Any place'],['want','♥ Want to go · '+marks.want.size],['been','✓ Been there · '+marks.been.size],['notbeen','Not been yet'],['note',noteChip()]].map(([v,t])=>`<button class="chip${state.mine===v?' on':''}" data-k="mine" data-v="${v}" aria-pressed="${state.mine===v}">${t}</button>`).join('');
  const nf=nFilters();
  const ft=document.getElementById('ftog');ft.textContent=nf?`Filters · ${nf}`:'Filters';ft.classList.toggle('on',nf>0);
  document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
@@ -306,7 +319,7 @@ R.forEach(r=>{
  r._n=' '+norm(r.name).replace(/[^a-z0-9€&]+/g,' ');
  r._h=norm([r.name,r.cuisine,r.area,r.city,r.address,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio buffet '+r.ayce:'',r.gcat,r.desc,(r.tp||[]).join(' ')].join(' '));
 });
-const qMatch=(r,qw)=>qw.every(w=>r._h.includes(w));
+const qMatch=(r,qw)=>{const n=notes[r.id]?norm(notes[r.id]):'';return qw.every(w=>r._h.includes(w)||n.includes(w))}; // your own notes are searched too
 // 0 = name starts with it, 1 = every word starts a word of the name, 2 = all in the name, 3 = elsewhere
 const qScore=(r,qw)=>r._n.startsWith(' '+qw.join(' '))?0:qw.every(w=>r._n.includes(' '+w))?1:qw.every(w=>r._n.includes(w))?2:3;
 const nFilters=()=>state.city.length+state.cuisine.length+state.price.length+state.src.length+(state.ayce?1:0)+(state.minR?1:0)+(state.mine?1:0)+(state.openNow?1:0);
@@ -314,7 +327,7 @@ function clearFilters(){state.city.length=state.cuisine.length=state.price.lengt
 function setQ(t){const q=document.getElementById('q');q.value=state.q=t;q.parentNode.classList.toggle('has',!!t)}
 function visible(){
  const qw=qWords();
- const mine=r=>!state.mine||(state.mine==='notbeen'?!marks.been.has(r.id):marks[state.mine].has(r.id));
+ const mine=r=>!state.mine||(state.mine==='notbeen'?!marks.been.has(r.id):state.mine==='note'?!!notes[r.id]:marks[state.mine].has(r.id));
  const openOk=r=>{if(!state.openNow)return true;const o=openState(r);return!!(o&&o.open)};
  const v=R.filter(r=>mine(r)&&openOk(r)&&ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.minR||(r.rating||0)>=state.minR)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!qw.length||qMatch(r,qw)));
  const by=SORTS[state.sort]||SORTS.region;
@@ -349,6 +362,7 @@ function open(id,fly){
  c.innerHTML=`<div class="hero">${pic(r,720,540)?`<img src="${esc(pic(r,720,540))}" alt="${esc(r.name)}" referrerpolicy="no-referrer">`:''}${badge(r)}<button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button id="x" aria-label="Close">×</button></div>
  <div class="body"><h2>${esc(r.name)}</h2>
  <div class="mks"><button class="mk want${marks.want.has(r.id)?' on':''}" data-mk="want" aria-pressed="${marks.want.has(r.id)}">${HEART}Want to go</button><button class="mk been${marks.been.has(r.id)?' on':''}" data-mk="been" aria-pressed="${marks.been.has(r.id)}">${TICK}Been there</button></div>
+ <div class="note"><label class="nh" for="nt"><b>My note</b><span class="ns" id="ns"></span></label><textarea id="nt" maxlength="${NT_MAX}" rows="2" placeholder="Only you see this, saved on this device. E.g. what to order, who you went with…">${esc(notes[r.id]||'')}</textarea></div>
  <div class="tags"><span class="tag">${esc(r.cuisine)}</span>${r.rating?`<span class="tag st">${stars(r)} · ${r.reviews.toLocaleString('en')} Google reviews</span>`:''}<span class="tag p">${r.ptxt?esc(euro(r.price)+' · '+r.ptxt+' per person'):r.price?esc(priceTxt[r.price]):'Price not listed'}</span><span class="tag">From ${r.src==='rb'?"Ruben Freitas's list":SRC[srcOf(r)]}</span>${r.alsoRb?'<span class="tag">Also on Ruben\'s list</span>':''}<span class="tag">${esc(r.area||r.city)}</span>${r.ayce?`<span class="tag ay">All you can eat · ${esc(r.ayce)}</span>`:''}</div>
  ${r.vibe||r.desc?`<p class="vibe">${esc(r.vibe||r.desc)}</p>`:''}
  ${r.gsum?`<p class="gsum">“${esc(r.gsum)}” <span>Google Maps summary</span></p>`:''}
@@ -370,6 +384,15 @@ function open(id,fly){
   const l=document.getElementById('list'),st=l.scrollTop;
   drawChips();render(false);l.scrollTop=st;
  });
+ // note: saves as you type; the list and chips catch up when you leave the box
+ const nt=document.getElementById('nt'),ns=document.getElementById('ns');let nsT;
+ nt.addEventListener('input',()=>{ns.textContent=setNote(id,nt.value)?'Saved':"Couldn't save on this device";clearTimeout(nsT);nsT=setTimeout(()=>{if(ns.isConnected)ns.textContent=''},1500)});
+ // update in place (a full redraw here could swallow the click that moved focus away)
+ nt.addEventListener('change',()=>{
+  const h=document.querySelector(`.item[data-id="${CSS.escape(id)}"] h3`);if(h)h.innerHTML=markIcon(r)+esc(r.name);
+  const ch=document.querySelector('#mine .chip[data-v="note"]');if(ch)ch.textContent=noteChip();
+ });
+ nt.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();nt.blur()}});
  document.querySelectorAll('.item').forEach(e=>e.classList.toggle('hl',e.dataset.id===id));
  const nudge=()=>{if(innerWidth>760){const cw=c.offsetWidth+40;if(map.getSize().x>cw+120)map.panBy([cw/2,0],{animate:true})}};
  if(fly!==false)cluster.zoomToShowLayer(markers[id],()=>{map.setView([r.lat,r.lng],Math.max(map.getZoom(),14),{animate:false});nudge()});

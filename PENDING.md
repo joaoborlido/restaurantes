@@ -24,12 +24,12 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-08 | Back up Want to go / Been there | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
+| F-08 | Back up Want to go / Been there and notes | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
 
 ## D: Data
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| D-09 | Refresh opening hours | planned | Refetch `hours.js` in mid-January (the Dec fetch may have holiday hours). Maybe show "Hours checked on <date>" on the card |
+| D-09 | Refresh opening hours | planned | Refetch `hours.js` in mid-January (the Dec fetch may have holiday hours). (The card already shows the date the hours were checked.) |
 | D-10 | Places with no price | planned | 108 of Ruben's places have no price on Google, so the Price filter hides them. Options: a "Price unknown" chip, or a guess from cuisine. Ask the user which before changing data |
 
 ## S: Design
@@ -63,3 +63,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-01 | Ratings for own places: Gema, Complexo (temporarily closed), Cortesia (also on Ruben's list, was shown twice), Marché aux Puces, The Bus Café. Solya and Bread n' Beef aren't on Google; Bap Mokja is D-08 | 2026-12-14 |
 | D-08 | Bap Mokja removed (Google lists it as permanently closed) | 2026-12-14 |
 | F-07 | Search: ignores accents and word order, name matches first, Enter opens the top match, × to clear, says when filters hide matches | 2026-12-14 |
+| F-09 | My own notes: private note box on the card (saved on the device), ✎ in the list, notes are searchable, "With a note" chip | 2026-12-14 |
