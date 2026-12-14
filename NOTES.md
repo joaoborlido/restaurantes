@@ -9,7 +9,7 @@ Last updated: 2026-12-14.
 | User's TikTok "restaurantes" folder | `data.js` (has `tiktok`) | 59 | TikTok |
 | User's Instagram saved posts | `data.js` (has `ig`) | 15 | Instagram |
 | Opening hours from Google Maps | `hours.js` (generated) | see below | - |
-| Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 594 | red map pin |
+| Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 593 | red map pin |
 
 9 of Ruben's places were already on the map; they stay in `data.js` with `alsoRb:true` and show "Also on Ruben's list":
 António, Tasca do Paiol, Porinhos, O Velho Eurico, Sara Melissa, Garden Braga Café, Shoyu Noodle Bar, Três Pipos, Los Pepes.
@@ -42,7 +42,7 @@ and reading the place panel; results were checked by distance (matches over ~3 k
 ## Known gaps
 - Own places without a Google rating: Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café,
   Marché aux Puces de Saint-Ouen (a flea market), Cortesia (Google's match was 10 km away, dropped).
-- Parque Güell is on Ruben's list but is a park.
+- Parque Güell is on Ruben's list but is a park: left off the map (`SKIP` in `tools/build_ruben.py`), so 602 of his 603 show.
 - Ruben's list: 108 places without a price: Google lists none for them (checked 2026-12-14, also on the Maps page itself).
   Ericks Pankakor has no photo or rating (no longer on Google). R. Conselheiro Januário 151 is a street address, so no rating.
 - Hand fixes in `tools/data/ruben.tsv` and `desc.b64` (Dec 14 2026). Redo them after a fresh fetch of Ruben's list:
