@@ -6,7 +6,7 @@ Last updated: 2026-12-14.
 ## Where the places come from
 | Source | File | Count | Badge |
 |---|---|---|---|
-| User's TikTok "restaurantes" folder | `data.js` (has `tiktok`) | 59 | TikTok |
+| User's TikTok "restaurantes" folder | `data.js` (has `tiktok`) | 58 | TikTok |
 | User's Instagram saved posts | `data.js` (has `ig`) | 15 | Instagram |
 | Opening hours from Google Maps | `hours.js` (generated) | see below | - |
 | Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 592 | red map pin |
@@ -41,7 +41,8 @@ and reading the place panel; results were checked by distance (matches over ~3 k
 
 ## Known gaps
 - Own places without a Google rating (checked 2026-12-14): Solya (not on Google; the only Korean place in Arrábida Shopping
-  is "Seoul Chicken"), Bread n' Beef (not on Google), Bap Mokja (Google lists it as permanently closed, see D-08).
+  is "Seoul Chicken"), Bread n' Beef (not on Google).
+- Bap Mokja (Braga) was removed in D-08: Google lists it as permanently closed.
   Cortesia: Google's pin is 10 km off, but the name and street address match, so its rating is used with our pin.
   Complexo Steak House: Google lists it as temporarily closed and shows no hours (noted on its card).
 - Parque Güell is on Ruben's list but is a park: left off the map (`SKIP` in `tools/build_ruben.py`), so 602 of his 603 show.
