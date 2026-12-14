@@ -24,7 +24,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-07 | Search box | planned | Type a name, area or dish; matches show in the list and the pin opens. Must work well on phone |
 | F-08 | Back up Want to go / Been there | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
 
 ## D: Data
@@ -63,3 +62,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-03 | Parque Güell removed (it's a park); kept out of rebuilds by `SKIP` in `tools/build_ruben.py` | 2026-12-14 |
 | D-01 | Ratings for own places: Gema, Complexo (temporarily closed), Cortesia (also on Ruben's list, was shown twice), Marché aux Puces, The Bus Café. Solya and Bread n' Beef aren't on Google; Bap Mokja is D-08 | 2026-12-14 |
 | D-08 | Bap Mokja removed (Google lists it as permanently closed) | 2026-12-14 |
+| F-07 | Search: ignores accents and word order, name matches first, Enter opens the top match, × to clear, says when filters hide matches | 2026-12-14 |
