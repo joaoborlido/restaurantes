@@ -30,7 +30,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | ID | Title | Status | Notes |
 |---|---|---|---|
 | D-01 | Ratings for 8 own places | idea | Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café, Marché aux Puces (flea market), Cortesia. Needs a manual check of the right Google place. |
-| D-02 | Shoyu Noodle Bar shows twice | idea | Mark it `alsoRb` in `data.js` and drop it from `ruben.js` (fix the dedupe in `tools/build_ruben.py`). |
 | D-03 | Parque Güell | idea | It's a park, not a restaurant: remove it or label it. Ask the user. |
 | D-04 | Missing prices and photos | idea | ~108 of Ruben's places have no price, 4 no photo, 5 no rating. |
 
@@ -58,3 +57,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | F-04 | Share a place: Share button on the card (phone share menu, or copies the link on PC); `#p=<id>` links open that card | 2026-12-14 |
 | D-06 | Opening hours: 634 of 671 places, in `hours.js` (built by `tools/build_hours.py`) | 2026-12-14 |
 | F-06 | Open now: filter chip, Open/Closed in the list, today's status and the week's hours on the card (in each place's own time zone) | 2026-12-14 |
+| D-02 | Duplicates: Shoyu Noodle Bar, Três Pipos and Los Pepes showed twice; now one entry each (exact pin, "Also on Ruben's list"). Dedupe matches Google ids first | 2026-12-14 |

@@ -79,6 +79,8 @@ GENERIC = {'restaurante', 'restaurant', 'bar', 'the', 'das', 'dos', 'casa', 'bra
            'taberna', 'cervejaria', 'pizzaria', 'sushi', 'burger', 'burgers', 'lda', 'lisboa', 'coffee', 'grill', 'house'}
 src = open(SITE + 'data.js', encoding='utf-8').read()
 ex = [(m.group(1), m.group(2), float(m.group(3)), float(m.group(4))) for m in re.finditer(r'\{id:"([^"]+)",name:"([^"]+)".*?lat:(-?[\d.]+),lng:(-?[\d.]+)', src, re.S)]
+# Google place id (gm) of own places: the surest duplicate check, since approx pins can be far off
+ex_gm = dict((gm, pid) for pid, gm in re.findall(r'\{id:"([^"]+)"[^\n]*?\bgm:"(\d+)"', src))
 
 
 def dist(a, b, c, d): return math.hypot((a - c) * 111000, (b - d) * 111000 * math.cos(math.radians(a)))
@@ -90,7 +92,7 @@ for n, lat, lng, cat, rat, rev, pr, ph, cid, addr in rows:
     lat, lng = float(lat), float(lng)
     if cid in seen: continue
     seen.add(cid)
-    d = [e for e in ex if dist(lat, lng, e[2], e[3]) < 250 and toks(n) & toks(e[1])]
+    d = [e for e in ex if e[0] == ex_gm.get(cid)] or [e for e in ex if dist(lat, lng, e[2], e[3]) < 250 and toks(n) & toks(e[1])]
     if d:
         dups.append({'name': n, 'id': d[0][0], 'rating': float(rat) if rat else None, 'reviews': int(rev or 0), 'gm': cid})
         continue
