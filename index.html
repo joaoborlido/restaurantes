@@ -53,6 +53,9 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 #msg{margin:0 20px 6px;padding:8px 12px;border-radius:10px;background:#fde4dd;color:#a8341f;font-size:13px}
 #msg:empty{display:none}
 .meta .km{color:var(--ink);font-weight:500}
+.meta .op,.tag.op{color:#2f7d3b;font-weight:600}.meta .cl{color:var(--soft)}.tag.op{background:#e3f1e5}.tag.cl{color:var(--soft)}
+.chip.on .op{color:inherit}
+.hrs{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font-size:14px}.hrs .td{font-weight:600}
 /* want to go / been there */
 .mks{display:flex;gap:8px;margin:12px 0 2px}
 .mk{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 14px Inter,sans-serif;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
@@ -172,6 +175,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="data.js?v=4"></script>
 <script src="ruben.js?v=4"></script>
+<script src="hours.js?v=1"></script>
 <script>
 {
 const R=[...(window.RESTAURANTS||[]),...(window.RUBEN||[])].filter(r=>r.lat&&r.lng);
@@ -188,7 +192,36 @@ const priceTxt={1:'€ · under €15',2:'€€ · €15–30',3:'€€€ · 
 const state={city:[],cuisine:[],price:[],src:[],ayce:false,q:'',sel:null};
 const ANY=v=>v==='All'||v===0;
 const ok=(arr,x)=>!arr.length||arr.includes(x);
-state.minR=0;
+state.minR=0;state.openNow=false;
+
+// Opening hours (hours.js): per place [Mon..Sun] "HHMM-HHMM,..."; checked in the place's own time zone
+const HOURS=window.HOURS||{};
+const PT_REG=new Set(['Porto area','Braga & Minho','Trás-os-Montes','Centre','Lisbon area','Alentejo','Algarve','Madeira & Azores','London']);
+const tzOf=r=>r.lng<-20?'Atlantic/Azores':PT_REG.has(r.city)?'Europe/Lisbon':r.lng>28?'Europe/Istanbul':r.lng>22?'Europe/Sofia':'Europe/Madrid';
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const FMT={},NOWC={};
+function localNow(tz){ // weekday 0=Mon and minutes since midnight, in that time zone
+ const k=tz+Math.floor(Date.now()/30000);if(NOWC[k])return NOWC[k];
+ return NOWC[k]=localNowRaw(tz);
+}
+function localNowRaw(tz){
+ const f=FMT[tz]||(FMT[tz]=new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));
+ const p=Object.fromEntries(f.formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return{d:DAYS.indexOf(p.weekday),m:(+p.hour)*60+(+p.minute)};
+}
+const slots=s=>(s||'').split(',').filter(Boolean).map(x=>{const[a,b]=x.split('-');const A=+a.slice(0,2)*60+ +a.slice(2),B=+b.slice(0,2)*60+ +b.slice(2);return[A,B<=A?B+1440:B]});
+const until=b=>'until '+(b%1440===0?'midnight':hm(b));
+const hm=n=>{n%=1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+const dayTxt=s=>s===null||s===undefined?'Not listed':s===''?'Closed':s==='0000-2400'?'Open 24 hours':slots(s).map(([a,b])=>hm(a)+'–'+(b===1440?'24:00':hm(b))).join(', ');
+function openState(r){ // null = no hours; else {open, txt}
+ const w=HOURS[r.id];if(!w)return null;
+ const{d,m}=localNow(tzOf(r));
+ const y=(d+6)%7;
+ for(const[a,b]of slots(w[y]))if(b>1440&&m<b-1440)return{open:true,txt:until(b)};
+ for(const[a,b]of slots(w[d]))if(a<=m&&m<b)return{open:true,txt:a===0&&b===1440?'24 hours':until(b)};
+ for(let i=0;i<7;i++){const dd=(d+i)%7;for(const[a]of slots(w[dd]))if(i>0||a>m)return{open:false,txt:'opens '+(i===0?'':i===1?'tomorrow ':DAYS[dd]+' ')+hm(a)}}
+ return{open:false,txt:w.every(x=>x==='')?'closed all week':''};
+}
 
 const map=L.map('map',{zoomControl:false}).setView([39.5,-8.4],7);
 L.control.zoom({position:'bottomright'}).addTo(map);
@@ -251,25 +284,26 @@ function drawChips(){
  chips('cuisines',cv,'cuisine',v=>v==='All'?'Any food':v);
  if(wide&&cuisines.length>TOP+1)document.getElementById('cuisines').insertAdjacentHTML('beforeend',`<button class="chip more" data-k="more" aria-expanded="${!!state.moreFood}">${state.moreFood?'Fewer':'+ '+(cuisines.length-cv.length)+' more'}</button>`);
  chips('prices',[0,1,2,3,4],'price',v=>v?euro(v):'Any price');
- document.getElementById('rates').innerHTML=[0,4,4.5,4.8].map(v=>`<button class="chip${state.minR===v?' on':''}" data-k="minR" data-v="${v}" aria-pressed="${state.minR===v}">${v?'★ '+v.toFixed(1)+'+':'Any rating'}</button>`).join('');
+ document.getElementById('rates').innerHTML=[0,4,4.5,4.8].map(v=>`<button class="chip${state.minR===v?' on':''}" data-k="minR" data-v="${v}" aria-pressed="${state.minR===v}">${v?'★ '+v.toFixed(1)+'+':'Any rating'}</button>`).join('')+`<button class="chip ay${state.openNow?' on':''}" data-k="openNow" aria-pressed="${state.openNow}">Open now</button>`;
  chips('srcs',['All','tt','ig','rb'],'src',v=>v==='All'?'Any source':SRC[v]);
  document.querySelectorAll('#srcs .chip').forEach(c=>{const v=c.dataset.v;if(v!=='All')c.insertAdjacentHTML('afterbegin',`<span class="sb ${v}">${ICO[v]}</span>`)});
  document.getElementById('mine').innerHTML=[['','Any place'],['want','♥ Want to go · '+marks.want.size],['been','✓ Been there · '+marks.been.size],['notbeen','Not been yet']].map(([v,t])=>`<button class="chip${state.mine===v?' on':''}" data-k="mine" data-v="${v}" aria-pressed="${state.mine===v}">${t}</button>`).join('');
- const nf=state.city.length+state.cuisine.length+state.price.length+state.src.length+(state.ayce?1:0)+(state.minR?1:0)+(state.mine?1:0);
+ const nf=state.city.length+state.cuisine.length+state.price.length+state.src.length+(state.ayce?1:0)+(state.minR?1:0)+(state.mine?1:0)+(state.openNow?1:0);
  const ft=document.getElementById('ftog');ft.textContent=nf?`Filters · ${nf}`:'Filters';ft.classList.toggle('on',nf>0);
  document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
 }
 function visible(){
  const q=state.q.trim().toLowerCase();
  const mine=r=>!state.mine||(state.mine==='notbeen'?!marks.been.has(r.id):marks[state.mine].has(r.id));
- return R.filter(r=>mine(r)&&ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.minR||(r.rating||0)>=state.minR)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||'',r.desc||'',(r.tp||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort(SORTS[state.sort]||SORTS.region);
+ const openOk=r=>{if(!state.openNow)return true;const o=openState(r);return!!(o&&o.open)};
+ return R.filter(r=>mine(r)&&openOk(r)&&ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.minR||(r.rating||0)>=state.minR)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||'',r.desc||'',(r.tp||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort(SORTS[state.sort]||SORTS.region);
 }
 function render(fit){
  const v=visible();
  document.getElementById('count').textContent=v.length===R.length?`${R.length} places`:`${v.length} of ${R.length} places`;
  document.getElementById('list').innerHTML=v.length?v.map(r=>`<div class="item${state.sel===r.id?' hl':''}" data-id="${esc(r.id)}" tabindex="0" role="button">
    <div class="th">${pic(r,128,128)?`<img src="${esc(pic(r,128,128))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<div class="ph"></div>'}${badge(r)}</div>
-   <div><h3>${markIcon(r)}${esc(r.name)}</h3><div class="meta">${state.me?`<span class="km">${kmTxt(km(r))}</span> · `:''}${r.rating?`<span class="st">${stars(r)}</span> · `:''}${esc(r.cuisine)}${r.price?` · <span class="price">${euro(r.price)}</span>`:''}${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
+   <div><h3>${markIcon(r)}${esc(r.name)}</h3><div class="meta">${state.me?`<span class="km">${kmTxt(km(r))}</span> · `:''}${r.rating?`<span class="st">${stars(r)}</span> · `:''}${esc(r.cuisine)}${r.price?` · <span class="price">${euro(r.price)}</span>`:''}${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${(o=>o?(o.open?`<span class="op">Open</span> · `:`<span class="cl">Closed</span> · `):'')(openState(r))}${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
  cluster.clearLayers();cluster.addLayers(v.map(r=>markers[r.id]));
  document.getElementById('list').scrollTop=0;
  if(fit)document.getElementById('msg').textContent='';
@@ -295,6 +329,8 @@ function open(id,fly){
  ${r.own?`<div class="lbl">From the restaurant</div><div class="own">${esc(r.own)}</div>`:''}
  ${r.dishes&&r.dishes.length?`<div class="lbl">Worth ordering</div><div>${esc(r.dishes.join(', '))}</div>`:''}
  ${r.address?`<div class="lbl">Address</div><div class="addr">${esc(r.address)}</div>`:''}
+ ${(()=>{const w=HOURS[r.id];if(!w)return'';const o=openState(r),t=localNow(tzOf(r)).d;
+  return `<div class="lbl">Opening hours</div><div class="tags" style="margin:2px 0 6px"><span class="tag ${o.open?'op':'cl'}">${o.open?'Open now':'Closed now'}${o.txt?' · '+esc(o.txt):''}</span></div><div class="hrs">${w.map((s,i)=>`<span class="${i===t?'td':''}">${DAYL[i]}</span><span class="${i===t?'td':''}">${dayTxt(s)}</span>`).join('')}</div><div class="src">Hours from Google Maps, checked ${esc(window.HOURS_DATE||'')}. Holidays can differ.</div>`})()}
  <div class="btns">${r.src==='rb'?`<a class="btn a" href="https://www.google.com/maps?cid=${esc(r.gm)}" target="_blank" rel="noopener">Open in Google Maps</a>`:`<a class="btn a" href="${esc(r.ig||r.tiktok)}" target="_blank" rel="noopener">${r.ig?'Watch on Instagram':'Watch the TikTok'}</a>`}<a class="btn b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Directions</a></div>
  ${r.rating?`<div class="src">Rating from Google Maps${r.src==='rb'?'; photo from Google Maps':''}.</div>`:''}
  ${r.note?`<div class="src">${esc(r.note)}</div>`:''}</div>`;
@@ -381,7 +417,7 @@ function openFromHash(){
  const id=decodeURIComponent(m[1]);
  if(!R.some(r=>r.id===id))return;
  if(!visible().some(r=>r.id===id)){ // clear filters so the place is on the map
-  state.city.length=state.cuisine.length=state.price.length=state.src.length=0;state.ayce=false;state.minR=0;state.mine='';state.q='';document.getElementById('q').value='';
+  state.city.length=state.cuisine.length=state.price.length=state.src.length=0;state.ayce=false;state.minR=0;state.mine='';state.openNow=false;state.q='';document.getElementById('q').value='';
   drawChips();render(false);
  }
  open(id);
@@ -392,7 +428,7 @@ function close(){if(location.hash.startsWith('#p='))history.replaceState(null,''
 
 document.getElementById('side').addEventListener('click',e=>{
  const ch=e.target.closest('.chip[data-k]');
- if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else if(k==='minR')state.minR=+ch.dataset.v;else if(k==='mine')state.mine=ch.dataset.v;else{const v=k==='price'?+ch.dataset.v:ch.dataset.v;const a=state[k];if(ANY(v))a.length=0;else{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}}drawChips();render(true);return}
+ if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else if(k==='minR')state.minR=+ch.dataset.v;else if(k==='mine')state.mine=ch.dataset.v;else if(k==='openNow')state.openNow=!state.openNow;else{const v=k==='price'?+ch.dataset.v:ch.dataset.v;const a=state[k];if(ANY(v))a.length=0;else{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}}drawChips();render(true);return}
  const it=e.target.closest('.item');if(it)open(it.dataset.id);
 });
 document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)open(e.target.dataset.id)});
@@ -404,6 +440,8 @@ map.on('click',close);
 
 document.getElementById('sub').textContent=`${R.length} places saved from TikTok, Instagram and Ruben's list`;
 drawChips();render(true);openFromHash();
+// keep Open / Closed fresh while the page stays open
+setInterval(()=>{if(document.hidden)return;const l=document.getElementById('list'),st=l.scrollTop;render(false);l.scrollTop=st},5*60*1000);
 }
 </script>
 </body>
