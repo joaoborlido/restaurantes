@@ -1,0 +1,59 @@
+# Pending work
+
+The plan for what to build next, grouped into **lines** (main areas of work). Each line has **tickets**.
+
+## How this works
+- **Ticket ID** = line letter + number, e.g. `F-03`. IDs are never reused.
+- **Status**: `idea` (not decided) → `planned` (the user wants it) → `doing` → `done`.
+- **Branch**: each ticket is built on its own branch, named `<line>/<ID>-<short-name>`, e.g. `feature/F-01-near-me`.
+  When it works and is tested, merge it into `main` (which publishes the site) and delete the branch.
+  Tiny fixes can go straight to `main`.
+- **When starting a ticket**: set it to `doing`. **When finishing**: set it to `done`, add the date, and move it to "Done" at the bottom.
+- **New wishes from the user** get a new ticket in the right line, status `planned`.
+
+## Lines
+| Line | Letter | Branch prefix | What it covers |
+|---|---|---|---|
+| Features | F | `feature/` | New things you can do on the map |
+| Data | D | `data/` | Places, ratings, photos, descriptions |
+| Design | S | `design/` | Look and layout, PC and phone |
+| Maintenance | M | `fix/` | Bugs, speed, keeping the site working |
+
+---
+
+## F: Features
+| ID | Title | Status | Notes |
+|---|---|---|---|
+| F-01 | "Near me" | idea | Button that finds where you are, shows it on the map and sorts the list by distance. Needs location permission on the phone. |
+| F-02 | Sort the list | idea | Sort by region (current), rating, number of reviews, or distance (with F-01). |
+| F-03 | Want to go / Been there | idea | Heart and tick on each card, saved on the device (localStorage), plus filter chips for them. |
+| F-04 | Share a place | idea | Button that copies a link opening that place's card, e.g. `…/restaurantes/#p=<id>`. |
+| F-05 | Surprise me | idea | Picks a random place from the current filters and opens its card. |
+| F-06 | Open now | idea | Filter by opening hours. Needs hours fetched from Google first (see D-06). |
+
+## D: Data
+| ID | Title | Status | Notes |
+|---|---|---|---|
+| D-01 | Ratings for 8 own places | idea | Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café, Marché aux Puces (flea market), Cortesia. Needs a manual check of the right Google place. |
+| D-02 | Shoyu Noodle Bar shows twice | idea | Mark it `alsoRb` in `data.js` and drop it from `ruben.js` (fix the dedupe in `tools/build_ruben.py`). |
+| D-03 | Parque Güell | idea | It's a park, not a restaurant: remove it or label it. Ask the user. |
+| D-04 | Missing prices and photos | idea | ~108 of Ruben's places have no price, 4 no photo, 5 no rating. |
+| D-05 | Refresh Ruben's list | idea | Pull places he added since Dec 2026; fetch details only for new ones. See NOTES.md for the steps. |
+| D-06 | Opening hours | idea | Fetch hours for all places (slow, ~20 min). Needed for F-06. |
+
+## S: Design
+| ID | Title | Status | Notes |
+|---|---|---|---|
+| | | | No tickets yet. |
+
+## M: Maintenance
+| ID | Title | Status | Notes |
+|---|---|---|---|
+| | | | No tickets yet. |
+
+---
+
+## Done
+| ID | Title | Done on |
+|---|---|---|
+| (before tickets) | Ruben's list, Google ratings, source filter, multi-select filters, scrolling filters on PC, rating filter, descriptions | 2026-12-14 |

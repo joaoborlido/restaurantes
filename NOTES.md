@@ -1,6 +1,6 @@
 # Notes: data, gaps and ideas
 
-Read when working on the data or picking the next feature. Update at the end of a session.
+Read when working on the data. Update at the end of a session.
 Last updated: 2026-12-14.
 
 ## Where the places come from
@@ -39,14 +39,8 @@ and reading the place panel; results were checked by distance (matches over ~3 k
 - Ruben's list: 4 places without a photo, 5 without a rating, ~108 without a price.
 - Google's internal endpoints can change; `google_fetch.js` documents the field positions as of Dec 2026.
 
-## Ideas not built yet (suggested to the user, none chosen yet)
-1. "Near me": locate the user and sort the list by distance.
-2. Sort options: rating, review count, distance.
-3. "Want to go" / "Been there" marks saved in localStorage, with filters.
-4. Share button: a link that opens a place's card (e.g. `#p=<id>`).
-5. "Surprise me": random place from the current filters.
-6. "Open now": would need opening hours fetched from Google (slow, like the descriptions).
-7. Refresh Ruben's list later and fetch only new places.
+## Ideas and plans
+All in `PENDING.md` (tickets per work line).
 
 ## History (short)
 - Built from the TikTok folder, then phone layout, food photos, all-you-can-eat filter, Instagram places, GitHub Pages.
