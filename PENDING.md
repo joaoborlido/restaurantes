@@ -24,8 +24,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-01 | "Near me" | idea | Button that finds where you are, shows it on the map and sorts the list by distance. Needs location permission on the phone. |
-| F-02 | Sort the list | idea | Sort by region (current), rating, number of reviews, or distance (with F-01). |
 | F-03 | Want to go / Been there | idea | Heart and tick on each card, saved on the device (localStorage), plus filter chips for them. |
 | F-04 | Share a place | idea | Button that copies a link opening that place's card, e.g. `…/restaurantes/#p=<id>`. |
 | F-05 | Surprise me | idea | Picks a random place from the current filters and opens its card. |
@@ -44,7 +42,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## S: Design
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| | | | No tickets yet. |
+| S-01 | Phone list is squeezed | planned | On a 375×812 phone the filters fill the bottom sheet and the list gets only ~20px. Collapse the filters behind a button, or let the whole sheet scroll. |
 
 ## M: Maintenance
 | ID | Title | Status | Notes |
@@ -57,3 +55,5 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | ID | Title | Done on |
 |---|---|---|
 | (before tickets) | Ruben's list, Google ratings, source filter, multi-select filters, scrolling filters on PC, rating filter, descriptions | 2026-12-14 |
+| F-01 | "Near me": button finds you, shows a blue dot, sorts by distance and shows km on each place | 2026-12-14 |
+| F-02 | Sort the list: by region, top rated, most reviews, nearest | 2026-12-14 |

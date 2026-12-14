@@ -42,7 +42,16 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 .chip.ay{margin-left:8px}
 .tag.ay{background:#fde4dd;color:#a8341f}
 .meta .ay{color:#a8341f;font-weight:500}
-#count{padding:10px 20px 6px;color:var(--soft);font-size:13px}
+#bar{display:flex;align-items:center;gap:8px;padding:10px 20px 6px}
+#count{flex:1;color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#near{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;font-size:13.5px}
+#near svg{width:15px;height:15px;fill:currentColor}
+#near.busy{opacity:.6;cursor:progress}
+#sort{font:500 13.5px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 8px;min-height:32px;cursor:pointer;max-width:130px}
+#msg{margin:0 20px 6px;padding:8px 12px;border-radius:10px;background:#fde4dd;color:#a8341f;font-size:13px}
+#msg:empty{display:none}
+.meta .km{color:var(--ink);font-weight:500}
+.me{width:18px;height:18px;border-radius:50%;background:#2a7de1;border:3px solid #fff;box-shadow:0 0 0 6px rgba(42,125,225,.22),0 1px 4px rgba(0,0,0,.35)}
 #list{flex:1;overflow-y:auto;padding:0 12px 20px}
 @media(min-width:761px){#filters{flex:none;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line);padding-bottom:8px;scrollbar-width:thin}#srcs{gap:6px}#srcs .chip{padding:5px 8px;gap:4px;font-size:13px}}
 
@@ -100,7 +109,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
  #map{grid-row:1}
  #side{grid-row:2;border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;margin-top:-14px}
  #head{padding:14px 16px 6px}#head h1{font-size:24px}
- .row{padding:8px 16px 2px}#count{padding:8px 16px 4px}#list{padding:0 8px 16px}
+ .row{padding:8px 16px 2px}#bar{padding:5px 16px 3px;gap:6px}#msg{margin:0 16px 6px}#list{padding:0 8px 16px}
  .leaflet-top{top:env(safe-area-inset-top)}
  #list{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
  #card{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-height:78svh;position:fixed}
@@ -122,7 +131,17 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
  <div class="row" id="rates"></div>
  <div class="row" id="srcs"></div>
  </div>
- <div id="count"></div>
+ <div id="bar">
+  <div id="count"></div>
+  <button id="near" class="chip" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>Near me</button>
+  <select id="sort" aria-label="Sort the list">
+   <option value="region">By region</option>
+   <option value="rating">Top rated</option>
+   <option value="reviews">Most reviews</option>
+   <option value="dist">Nearest</option>
+  </select>
+ </div>
+ <div id="msg" role="status"></div>
  <div id="list"></div>
 </aside>
 <main id="map"></main>
@@ -174,6 +193,18 @@ const cities=['All',...[...new Set(R.map(r=>r.city))].sort((a,b)=>rank(a)-rank(b
 const inPT=r=>r.lat<42.2&&r.lat>36.8&&r.lng<-6&&r.lng>-9.6;
 const cuisines=['All',...[...new Set(R.map(r=>r.cuisine))].sort((a,b)=>count('cuisine',b)-count('cuisine',a))];
 
+// distance in km from the user's location (null when unknown)
+const km=r=>{if(!state.me)return null;const d=Math.PI/180,a=Math.sin((r.lat-state.me.lat)*d/2)**2+Math.cos(r.lat*d)*Math.cos(state.me.lat*d)*Math.sin((r.lng-state.me.lng)*d/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+const kmTxt=k=>k<1?`${Math.max(10,Math.round(k*100)*10)} m`:k<10?`${k.toFixed(1)} km`:`${Math.round(k).toLocaleString('en')} km`;
+const byRegion=(a,b)=>rank(a.city)-rank(b.city);
+const SORTS={
+ region:byRegion,
+ rating:(a,b)=>(b.rating||0)-(a.rating||0)||(b.reviews||0)-(a.reviews||0),
+ reviews:(a,b)=>(b.reviews||0)-(a.reviews||0)||(b.rating||0)-(a.rating||0),
+ dist:(a,b)=>state.me?km(a)-km(b):byRegion(a,b)
+};
+state.sort='region';state.me=null;
+
 function chips(el,vals,key,label){
  document.getElementById(el).innerHTML=vals.map(v=>`<button class="chip${(ANY(v)?!state[key].length:state[key].includes(v))?' on':''}" data-k="${key}" data-v="${esc(v)}" aria-pressed="${ANY(v)?!state[key].length:state[key].includes(v)}">${esc(label?label(v):v)}</button>`).join('');
 }
@@ -192,15 +223,17 @@ function drawChips(){
 }
 function visible(){
  const q=state.q.trim().toLowerCase();
- return R.filter(r=>ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.minR||(r.rating||0)>=state.minR)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||'',r.desc||'',(r.tp||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
+ return R.filter(r=>ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.minR||(r.rating||0)>=state.minR)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||'',r.desc||'',(r.tp||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort(SORTS[state.sort]||SORTS.region);
 }
 function render(fit){
  const v=visible();
  document.getElementById('count').textContent=v.length===R.length?`${R.length} places`:`${v.length} of ${R.length} places`;
  document.getElementById('list').innerHTML=v.length?v.map(r=>`<div class="item${state.sel===r.id?' hl':''}" data-id="${esc(r.id)}" tabindex="0" role="button">
    <div class="th">${pic(r,128,128)?`<img src="${esc(pic(r,128,128))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<div class="ph"></div>'}${badge(r)}</div>
-   <div><h3>${esc(r.name)}</h3><div class="meta">${r.rating?`<span class="st">${stars(r)}</span> · `:''}${esc(r.cuisine)}${r.price?` · <span class="price">${euro(r.price)}</span>`:''}${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
+   <div><h3>${esc(r.name)}</h3><div class="meta">${state.me?`<span class="km">${kmTxt(km(r))}</span> · `:''}${r.rating?`<span class="st">${stars(r)}</span> · `:''}${esc(r.cuisine)}${r.price?` · <span class="price">${euro(r.price)}</span>`:''}${r.ayce?' · <span class="ay">All you can eat</span>':''}</div><div class="meta">${esc(r.area?r.area+', '+r.city:r.city)}</div></div></div>`).join(''):'<div class="empty">Nothing matches. Try clearing a filter.</div>';
  cluster.clearLayers();cluster.addLayers(v.map(r=>markers[r.id]));
+ document.getElementById('list').scrollTop=0;
+ if(fit&&v.length&&state.sort==='dist'&&state.me){fitNear(v);return}
  if(fit&&v.length){
   const pt=v.filter(inPT);const f=!state.city.length&&pt.length?pt:v;
   map.fitBounds(L.latLngBounds(f.map(r=>[r.lat,r.lng])).pad(.12),{maxZoom:15});
@@ -230,10 +263,44 @@ function open(id,fly){
  if(fly!==false)cluster.zoomToShowLayer(markers[id],()=>{map.setView([r.lat,r.lng],Math.max(map.getZoom(),14),{animate:false});nudge()});
  else{const p=map.latLngToContainerPoint([r.lat,r.lng]);if(innerWidth>760&&p.x>map.getSize().x-c.offsetWidth-40){map.panTo([r.lat,r.lng],{animate:false});nudge()}}
 }
+// Near me: show where you are, then sort the list by distance
+let meDot=null,meRing=null;
+const say=t=>{document.getElementById('msg').textContent=t};
+function fitNear(v){
+ const pts=[[state.me.lat,state.me.lng],...v.slice(0,5).map(r=>[r.lat,r.lng])];
+ map.fitBounds(L.latLngBounds(pts).pad(.15),{maxZoom:15});
+}
+function setSort(s){state.sort=s;document.getElementById('sort').value=s}
+function locate(){
+ const b=document.getElementById('near');
+ if(!navigator.geolocation){say("This browser can't share your location.");setSort(state.me?'dist':'region');return}
+ b.classList.add('busy');say('');
+ navigator.geolocation.getCurrentPosition(p=>{
+  b.classList.remove('busy');b.classList.add('on');b.setAttribute('aria-pressed','true');
+  state.me={lat:p.coords.latitude,lng:p.coords.longitude};
+  const ll=[state.me.lat,state.me.lng];
+  if(!meDot){meDot=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),title:'You are here',zIndexOffset:1000,interactive:false}).addTo(map);
+   meRing=L.circle(ll,{radius:p.coords.accuracy,color:'#2a7de1',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
+  else{meDot.setLatLng(ll);meRing.setLatLng(ll).setRadius(p.coords.accuracy)}
+  setSort('dist');render(false);
+  const v=visible();if(v.length)fitNear(v);else map.setView(ll,14);
+ },e=>{
+  b.classList.remove('busy');
+  say(e.code===1?'Location is blocked. Allow it for this site in your browser settings, then try again.':"Couldn't find where you are. Try again in a moment.");
+  if(!state.me){setSort(state.sort==='dist'?'region':state.sort);render(false)}
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+document.getElementById('near').addEventListener('click',locate);
+document.getElementById('sort').addEventListener('change',e=>{
+ state.sort=e.target.value;
+ if(state.sort==='dist'&&!state.me){locate();return}
+ render(state.sort==='dist');
+});
+
 function close(){state.sel=null;document.getElementById('card').classList.remove('open');document.querySelectorAll('.item.hl').forEach(e=>e.classList.remove('hl'))}
 
 document.getElementById('side').addEventListener('click',e=>{
- const ch=e.target.closest('.chip');
+ const ch=e.target.closest('.chip[data-k]');
  if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else if(k==='minR')state.minR=+ch.dataset.v;else{const v=k==='price'?+ch.dataset.v:ch.dataset.v;const a=state[k];if(ANY(v))a.length=0;else{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}}drawChips();render(true);return}
  const it=e.target.closest('.item');if(it)open(it.dataset.id);
 });
