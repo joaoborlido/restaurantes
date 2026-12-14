@@ -30,7 +30,10 @@ async function place(x) {
 // Fields in p = place(x):
 //   p[11] name, p[13] categories, p[39] address, p[4][7] rating, p[4][8] review count
 //   p[37][0][1][6][0] photo URL (lh3.googleusercontent.com/grass-cs/...; we store the path as `gp`)
+//     the first image can be a Street View thumbnail (streetviewpixels-pa...): take the first lh3 .../grass-cs/ URL instead.
 //   p[175] per-person price strings like "15 - 20 €"
+//     (Dec 14 2026: no longer in this response, even for places that show a price; p[175][9] only holds the
+//      price options of Google's review form, not the place's price.)
 //   p[32] Google's editorial summary (rare): [[_, short], [_, long]]
 //   p[153][0] review topics: a[1] = topic text, a[3][4] = number of reviews mentioning it
 //   p[154][0][0] the business's own description (any language)

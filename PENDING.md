@@ -30,8 +30,8 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | ID | Title | Status | Notes |
 |---|---|---|---|
 | D-01 | Ratings for 8 own places | idea | Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café, Marché aux Puces (flea market), Cortesia. Needs a manual check of the right Google place. |
+| D-07 | Restaurante Torrão | idea | Ruben's pin (São Miguel) points to an empty Google listing. Google has "Torrão" in Valdigem, 6.3 km away (4.3★, 2,567 reviews). Same place? Ask the user. |
 | D-03 | Parque Güell | idea | It's a park, not a restaurant: remove it or label it. Ask the user. |
-| D-04 | Missing prices and photos | idea | ~108 of Ruben's places have no price, 4 no photo, 5 no rating. |
 
 ## S: Design
 | ID | Title | Status | Notes |
@@ -58,3 +58,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-06 | Opening hours: 634 of 671 places, in `hours.js` (built by `tools/build_hours.py`) | 2026-12-14 |
 | F-06 | Open now: filter chip, Open/Closed in the list, today's status and the week's hours on the card (in each place's own time zone) | 2026-12-14 |
 | D-02 | Duplicates: Shoyu Noodle Bar, Três Pipos and Los Pepes showed twice; now one entry each (exact pin, "Also on Ruben's list"). Dedupe matches Google ids first | 2026-12-14 |
+| D-04 | Missing photos and ratings: filled Semente and Aqui às 5 from Google. The 108 missing prices aren't on Google; Ericks Pankakor is gone from Google; Torrão is D-07 | 2026-12-14 |
