@@ -24,12 +24,13 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-08 | Back up Want to go / Been there | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
+| F-08 | Back up Want to go / Been there and notes | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
+| F-09 | My own notes on a place | doing | Short private note on the card, saved on the device like the marks. Icon in the list, searchable, "With a note" chip |
 
 ## D: Data
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| D-09 | Refresh opening hours | planned | Refetch `hours.js` in mid-January (the Dec fetch may have holiday hours). Maybe show "Hours checked on <date>" on the card |
+| D-09 | Refresh opening hours | planned | Refetch `hours.js` in mid-January (the Dec fetch may have holiday hours). (The card already shows the date the hours were checked.) |
 | D-10 | Places with no price | planned | 108 of Ruben's places have no price on Google, so the Price filter hides them. Options: a "Price unknown" chip, or a guess from cuisine. Ask the user which before changing data |
 
 ## S: Design
