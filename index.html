@@ -81,6 +81,9 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 #card .body{padding:16px 20px 20px}
 #card h2{font-size:26px;line-height:1.1}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.gsum{margin:-4px 0 10px;font-style:italic;color:var(--soft)}.gsum span{font-style:normal;font-size:12px;opacity:.8}
+.tps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.tps span{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:13px}
+.own{font-size:14px;color:var(--soft);white-space:pre-line}
 .tag{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;white-space:nowrap}
 .tag.p{color:var(--olive)}
 #card .vibe{margin:0 0 10px}
@@ -116,6 +119,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
  <div class="row" id="cities"></div>
  <div class="row" id="cuisines"></div>
  <div class="row" id="prices"></div>
+ <div class="row" id="rates"></div>
  <div class="row" id="srcs"></div>
  </div>
  <div id="count"></div>
@@ -126,8 +130,8 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="data.js?v=3"></script>
-<script src="ruben.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="ruben.js?v=4"></script>
 <script>
 {
 const R=[...(window.RESTAURANTS||[]),...(window.RUBEN||[])].filter(r=>r.lat&&r.lng);
@@ -144,6 +148,7 @@ const priceTxt={1:'€ · under €15',2:'€€ · €15–30',3:'€€€ · 
 const state={city:[],cuisine:[],price:[],src:[],ayce:false,q:'',sel:null};
 const ANY=v=>v==='All'||v===0;
 const ok=(arr,x)=>!arr.length||arr.includes(x);
+state.minR=0;
 
 const map=L.map('map',{zoomControl:false}).setView([39.5,-8.4],7);
 L.control.zoom({position:'bottomright'}).addTo(map);
@@ -180,13 +185,14 @@ function drawChips(){
  chips('cuisines',cv,'cuisine',v=>v==='All'?'Any food':v);
  if(wide&&cuisines.length>TOP+1)document.getElementById('cuisines').insertAdjacentHTML('beforeend',`<button class="chip more" data-k="more" aria-expanded="${!!state.moreFood}">${state.moreFood?'Fewer':'+ '+(cuisines.length-cv.length)+' more'}</button>`);
  chips('prices',[0,1,2,3,4],'price',v=>v?euro(v):'Any price');
+ document.getElementById('rates').innerHTML=[0,4,4.5,4.8].map(v=>`<button class="chip${state.minR===v?' on':''}" data-k="minR" data-v="${v}" aria-pressed="${state.minR===v}">${v?'★ '+v.toFixed(1)+'+':'Any rating'}</button>`).join('');
  chips('srcs',['All','tt','ig','rb'],'src',v=>v==='All'?'Any source':SRC[v]);
  document.querySelectorAll('#srcs .chip').forEach(c=>{const v=c.dataset.v;if(v!=='All')c.insertAdjacentHTML('afterbegin',`<span class="sb ${v}">${ICO[v]}</span>`)});
  document.getElementById('prices').insertAdjacentHTML('beforeend',`<button class="chip ay${state.ayce?' on':''}" data-k="ayce" aria-pressed="${state.ayce}">All you can eat</button>`);
 }
 function visible(){
  const q=state.q.trim().toLowerCase();
- return R.filter(r=>ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||''].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
+ return R.filter(r=>ok(state.city,r.city)&&ok(state.cuisine,r.cuisine)&&ok(state.price,r.price)&&(!state.ayce||r.ayce)&&(!state.minR||(r.rating||0)>=state.minR)&&(!state.src.length||state.src.includes(srcOf(r))||(state.src.includes('rb')&&r.alsoRb))&&(!q||[r.name,r.cuisine,r.area,r.city,r.vibe,(r.dishes||[]).join(' '),r.ayce?'all you can eat rodizio rodízio buffet '+r.ayce:'',r.gcat||'',r.desc||'',(r.tp||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>rank(a.city)-rank(b.city));
 }
 function render(fit){
  const v=visible();
@@ -208,7 +214,10 @@ function open(id,fly){
  c.innerHTML=`<div class="hero">${pic(r,720,540)?`<img src="${esc(pic(r,720,540))}" alt="${esc(r.name)}" referrerpolicy="no-referrer">`:''}${badge(r)}<button id="x" aria-label="Close">×</button></div>
  <div class="body"><h2>${esc(r.name)}</h2>
  <div class="tags"><span class="tag">${esc(r.cuisine)}</span>${r.rating?`<span class="tag st">${stars(r)} · ${r.reviews.toLocaleString('en')} Google reviews</span>`:''}<span class="tag p">${r.ptxt?esc(euro(r.price)+' · '+r.ptxt+' per person'):r.price?esc(priceTxt[r.price]):'Price not listed'}</span><span class="tag">From ${r.src==='rb'?"Ruben Freitas's list":SRC[srcOf(r)]}</span>${r.alsoRb?'<span class="tag">Also on Ruben\'s list</span>':''}<span class="tag">${esc(r.area||r.city)}</span>${r.ayce?`<span class="tag ay">All you can eat · ${esc(r.ayce)}</span>`:''}</div>
- ${r.vibe?`<p class="vibe">${esc(r.vibe)}</p>`:''}
+ ${r.vibe||r.desc?`<p class="vibe">${esc(r.vibe||r.desc)}</p>`:''}
+ ${r.gsum?`<p class="gsum">“${esc(r.gsum)}” <span>Google Maps summary</span></p>`:''}
+ ${r.tp&&r.tp.length?`<div class="lbl">Reviewers also mention</div><div class="tps">${r.tp.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+ ${r.own?`<div class="lbl">From the restaurant</div><div class="own">${esc(r.own)}</div>`:''}
  ${r.dishes&&r.dishes.length?`<div class="lbl">Worth ordering</div><div>${esc(r.dishes.join(', '))}</div>`:''}
  ${r.address?`<div class="lbl">Address</div><div class="addr">${esc(r.address)}</div>`:''}
  <div class="btns">${r.src==='rb'?`<a class="btn a" href="https://www.google.com/maps?cid=${esc(r.gm)}" target="_blank" rel="noopener">Open in Google Maps</a>`:`<a class="btn a" href="${esc(r.ig||r.tiktok)}" target="_blank" rel="noopener">${r.ig?'Watch on Instagram':'Watch the TikTok'}</a>`}<a class="btn b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Directions</a></div>
@@ -225,7 +234,7 @@ function close(){state.sel=null;document.getElementById('card').classList.remove
 
 document.getElementById('side').addEventListener('click',e=>{
  const ch=e.target.closest('.chip');
- if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else{const v=k==='price'?+ch.dataset.v:ch.dataset.v;const a=state[k];if(ANY(v))a.length=0;else{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}}drawChips();render(true);return}
+ if(ch){const k=ch.dataset.k;if(k==='more'){state.moreFood=!state.moreFood;drawChips();return}if(k==='ayce')state.ayce=!state.ayce;else if(k==='minR')state.minR=+ch.dataset.v;else{const v=k==='price'?+ch.dataset.v:ch.dataset.v;const a=state[k];if(ANY(v))a.length=0;else{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}}drawChips();render(true);return}
  const it=e.target.closest('.item');if(it)open(it.dataset.id);
 });
 document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)open(e.target.dataset.id)});
