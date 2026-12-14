@@ -24,12 +24,14 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| | | | No open tickets. |
+| F-07 | Search box | planned | Type a name, area or dish; matches show in the list and the pin opens. Must work well on phone |
+| F-08 | Back up Want to go / Been there | planned | Export / Import buttons (a small file or a copyable code). No login, nothing stored in the repo |
 
 ## D: Data
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| | | | No open tickets. |
+| D-09 | Refresh opening hours | planned | Refetch `hours.js` in mid-January (the Dec fetch may have holiday hours). Maybe show "Hours checked on <date>" on the card |
+| D-10 | Places with no price | planned | 108 of Ruben's places have no price on Google, so the Price filter hides them. Options: a "Price unknown" chip, or a guess from cuisine. Ask the user which before changing data |
 
 ## S: Design
 | ID | Title | Status | Notes |
@@ -39,7 +41,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## M: Maintenance
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| | | | No tickets yet. |
+| M-01 | Fix counts in the notes | planned | NOTES.md says 602 of Ruben's places show (`ruben.js` has 592); D-06 says 634 of 671 have hours (the map has 665). Recount and update NOTES.md and CLAUDE.md |
 
 ---
 
