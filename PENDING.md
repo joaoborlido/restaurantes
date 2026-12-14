@@ -24,7 +24,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-04 | Share a place | idea | Button that copies a link opening that place's card, e.g. `…/restaurantes/#p=<id>`. |
 | F-06 | Open now | idea | Filter by opening hours. Needs hours fetched from Google first (see D-06). |
 
 ## D: Data
@@ -58,3 +57,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | S-01 | Phone list is squeezed: filters now fold behind a "Filters" button on phone (shows how many are on) | 2026-12-14 |
 | F-03 | Want to go / Been there: buttons on the place card, ♥/✓ in the list, filter chips (want, been, not been yet). Saved on the device only | 2026-12-14 |
 | F-05 | Surprise me: button on the map opens a random place from the current filters | 2026-12-14 |
+| F-04 | Share a place: Share button on the card (phone share menu, or copies the link on PC); `#p=<id>` links open that card | 2026-12-14 |
