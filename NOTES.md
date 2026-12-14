@@ -9,10 +9,11 @@ Last updated: 2026-12-14.
 | User's TikTok "restaurantes" folder | `data.js` (has `tiktok`) | 59 | TikTok |
 | User's Instagram saved posts | `data.js` (has `ig`) | 15 | Instagram |
 | Opening hours from Google Maps | `hours.js` (generated) | see below | - |
-| Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 597 | red map pin |
+| Ruben Freitas's Google Maps list "Restaurantes" (603 places) | `ruben.js` (`src:"rb"`) | 594 | red map pin |
 
-6 of Ruben's places were already on the map; they stay in `data.js` with `alsoRb:true` and show "Also on Ruben's list":
-António, Tasca do Paiol, Porinhos, O Velho Eurico, Sara Melissa, Garden Braga Café.
+9 of Ruben's places were already on the map; they stay in `data.js` with `alsoRb:true` and show "Also on Ruben's list":
+António, Tasca do Paiol, Porinhos, O Velho Eurico, Sara Melissa, Garden Braga Café, Shoyu Noodle Bar, Três Pipos, Los Pepes.
+`build_ruben.py` matches duplicates by Google place id (`gm`) first, then by distance (<250 m) plus a shared name word.
 
 ## Fields
 - `data.js`: id, name, ayce, cuisine, price (1–4), city (= region), area, lat, lng, approx, address, vibe, dishes[], tiktok | ig, img, note,
@@ -41,7 +42,6 @@ and reading the place panel; results were checked by distance (matches over ~3 k
 ## Known gaps
 - Own places without a Google rating: Solya, Gema, Complexo Steak House, Bap Mokja, Bread n' Beef, The Bus Café,
   Marché aux Puces de Saint-Ouen (a flea market), Cortesia (Google's match was 10 km away, dropped).
-- Shoyu Noodle Bar is both in `data.js` and Ruben's list (dedupe missed it), so it shows twice.
 - Parque Güell is on Ruben's list but is a park.
 - Ruben's list: 4 places without a photo, 5 without a rating, ~108 without a price.
 - Google's internal endpoints can change; `google_fetch.js` documents the field positions as of Dec 2026.
