@@ -25,7 +25,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | ID | Title | Status | Notes |
 |---|---|---|---|
 | F-04 | Share a place | idea | Button that copies a link opening that place's card, e.g. `…/restaurantes/#p=<id>`. |
-| F-05 | Surprise me | idea | Picks a random place from the current filters and opens its card. |
 | F-06 | Open now | idea | Filter by opening hours. Needs hours fetched from Google first (see D-06). |
 
 ## D: Data
@@ -58,3 +57,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | F-02 | Sort the list: by region, top rated, most reviews, nearest | 2026-12-14 |
 | S-01 | Phone list is squeezed: filters now fold behind a "Filters" button on phone (shows how many are on) | 2026-12-14 |
 | F-03 | Want to go / Been there: buttons on the place card, ♥/✓ in the list, filter chips (want, been, not been yet). Saved on the device only | 2026-12-14 |
+| F-05 | Surprise me: button on the map opens a random place from the current filters | 2026-12-14 |
