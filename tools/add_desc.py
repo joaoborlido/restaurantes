@@ -10,7 +10,8 @@ NOUN = {"Restaurant": "Restaurant", "Portuguese": "Portuguese restaurant", "Brun
         "Fast food": "Fast-food spot", "Churrasqueira": "Churrasqueira (grill house)", "Steakhouse": "Steakhouse",
         "Other": "Place"}
 NAT = {"portuguese", "italian", "spanish", "french", "japanese", "chinese", "korean", "mexican", "brazilian", "indian",
-       "thai", "american", "german", "swedish", "danish", "asian", "mediterranean", "minho", "porto", "braga", "lisbon"}
+       "thai", "american", "german", "swedish", "danish", "asian", "mediterranean", "minho", "porto", "braga", "lisbon",
+       "douro", "peso", "régua"}
 
 NEG=re.compile(r'\b(arrogant|rude|unfriendly|impolite|dirty|slow|wait(ing)?|queue|overpriced|expensive|price|prices|bill|cold|noisy|noise|bad|worst|disappoint\w*|problem|mistake|complain\w*|smell|tourist trap|small portions?|reservation|card|cash|parking|toilet|bathroom)\b',re.I)
 def tidy(t):
