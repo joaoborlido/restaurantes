@@ -98,6 +98,8 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 @media(prefers-reduced-motion:reduce){#card.open{animation:none}.pin{transition:none}}
 #card .hero{position:relative;aspect-ratio:4/3;background:var(--chip)}
 #card .hero img{width:100%;height:100%;object-fit:cover;display:block;border-radius:20px 20px 0 0}
+#share{position:absolute;top:10px;right:58px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:var(--ink);font:600 14px Inter,sans-serif;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#share svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
 #card .body{padding:16px 20px 20px}
 #card h2{font-size:26px;line-height:1.1}
@@ -279,10 +281,11 @@ function render(fit){
 }
 function open(id,fly){
  const r=R.find(x=>x.id===id);if(!r)return;
+ if(location.hash.startsWith('#p=')&&location.hash!=='#p='+encodeURIComponent(id))history.replaceState(null,'',location.pathname+location.search);
  state.sel=id;
  const c=document.getElementById('card');
  const q=encodeURIComponent(r.name+' '+(r.address||r.city));
- c.innerHTML=`<div class="hero">${pic(r,720,540)?`<img src="${esc(pic(r,720,540))}" alt="${esc(r.name)}" referrerpolicy="no-referrer">`:''}${badge(r)}<button id="x" aria-label="Close">×</button></div>
+ c.innerHTML=`<div class="hero">${pic(r,720,540)?`<img src="${esc(pic(r,720,540))}" alt="${esc(r.name)}" referrerpolicy="no-referrer">`:''}${badge(r)}<button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button id="x" aria-label="Close">×</button></div>
  <div class="body"><h2>${esc(r.name)}</h2>
  <div class="mks"><button class="mk want${marks.want.has(r.id)?' on':''}" data-mk="want" aria-pressed="${marks.want.has(r.id)}">${HEART}Want to go</button><button class="mk been${marks.been.has(r.id)?' on':''}" data-mk="been" aria-pressed="${marks.been.has(r.id)}">${TICK}Been there</button></div>
  <div class="tags"><span class="tag">${esc(r.cuisine)}</span>${r.rating?`<span class="tag st">${stars(r)} · ${r.reviews.toLocaleString('en')} Google reviews</span>`:''}<span class="tag p">${r.ptxt?esc(euro(r.price)+' · '+r.ptxt+' per person'):r.price?esc(priceTxt[r.price]):'Price not listed'}</span><span class="tag">From ${r.src==='rb'?"Ruben Freitas's list":SRC[srcOf(r)]}</span>${r.alsoRb?'<span class="tag">Also on Ruben\'s list</span>':''}<span class="tag">${esc(r.area||r.city)}</span>${r.ayce?`<span class="tag ay">All you can eat · ${esc(r.ayce)}</span>`:''}</div>
@@ -297,6 +300,7 @@ function open(id,fly){
  ${r.note?`<div class="src">${esc(r.note)}</div>`:''}</div>`;
  c.classList.add('open');
  document.getElementById('x').onclick=close;
+ document.getElementById('share').onclick=()=>sharePlace(r);
  c.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{
   toggleMark(id,b.dataset.mk);
   c.querySelectorAll('.mk').forEach(x=>{const on=marks[x.dataset.mk].has(id);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
@@ -361,7 +365,30 @@ document.getElementById('sort').addEventListener('change',e=>{
  render(state.sort==='dist');
 });
 
-function close(){state.sel=null;document.getElementById('card').classList.remove('open');document.querySelectorAll('.item.hl').forEach(e=>e.classList.remove('hl'))}
+// Share a place: link like …/restaurantes/#p=<id> opens its card
+const placeLink=r=>location.origin+location.pathname+'#p='+encodeURIComponent(r.id);
+async function sharePlace(r){
+ const url=placeLink(r),b=document.getElementById('share'),t=b&&b.querySelector('span');
+ const done=txt=>{if(!t)return;t.textContent=txt;setTimeout(()=>{if(t.isConnected)t.textContent='Share'},2000)};
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+  try{await navigator.share({title:r.name,text:`${r.name} · ${r.area||r.city}`,url});return}catch(e){if(e.name==='AbortError')return}
+ }
+ try{await navigator.clipboard.writeText(url);done('Link copied')}
+ catch(e){window.prompt('Copy this link',url)}
+}
+function openFromHash(){
+ const m=location.hash.match(/^#p=(.+)$/);if(!m)return;
+ const id=decodeURIComponent(m[1]);
+ if(!R.some(r=>r.id===id))return;
+ if(!visible().some(r=>r.id===id)){ // clear filters so the place is on the map
+  state.city.length=state.cuisine.length=state.price.length=state.src.length=0;state.ayce=false;state.minR=0;state.mine='';state.q='';document.getElementById('q').value='';
+  drawChips();render(false);
+ }
+ open(id);
+}
+addEventListener('hashchange',openFromHash);
+
+function close(){if(location.hash.startsWith('#p='))history.replaceState(null,'',location.pathname+location.search);state.sel=null;document.getElementById('card').classList.remove('open');document.querySelectorAll('.item.hl').forEach(e=>e.classList.remove('hl'))}
 
 document.getElementById('side').addEventListener('click',e=>{
  const ch=e.target.closest('.chip[data-k]');
@@ -376,7 +403,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 map.on('click',close);
 
 document.getElementById('sub').textContent=`${R.length} places saved from TikTok, Instagram and Ruben's list`;
-drawChips();render(true);
+drawChips();render(true);openFromHash();
 }
 </script>
 </body>
