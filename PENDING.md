@@ -24,7 +24,7 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 ## F: Features
 | ID | Title | Status | Notes |
 |---|---|---|---|
-| F-06 | Open now | idea | Filter by opening hours. Needs hours fetched from Google first (see D-06). |
+| F-06 | Open now | doing | Filter by opening hours. Needs hours fetched from Google first (see D-06). |
 
 ## D: Data
 | ID | Title | Status | Notes |
@@ -34,7 +34,6 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | D-03 | Parque Güell | idea | It's a park, not a restaurant: remove it or label it. Ask the user. |
 | D-04 | Missing prices and photos | idea | ~108 of Ruben's places have no price, 4 no photo, 5 no rating. |
 | D-05 | Refresh Ruben's list | idea | Pull places he added since Dec 2026; fetch details only for new ones. See NOTES.md for the steps. |
-| D-06 | Opening hours | idea | Fetch hours for all places (slow, ~20 min). Needed for F-06. |
 
 ## S: Design
 | ID | Title | Status | Notes |
@@ -58,3 +57,4 @@ The plan for what to build next, grouped into **lines** (main areas of work). Ea
 | F-03 | Want to go / Been there: buttons on the place card, ♥/✓ in the list, filter chips (want, been, not been yet). Saved on the device only | 2026-12-14 |
 | F-05 | Surprise me: button on the map opens a random place from the current filters | 2026-12-14 |
 | F-04 | Share a place: Share button on the card (phone share menu, or copies the link on PC); `#p=<id>` links open that card | 2026-12-14 |
+| D-06 | Opening hours: 634 of 671 places, in `hours.js` (built by `tools/build_hours.py`) | 2026-12-14 |

@@ -41,3 +41,13 @@ async function place(x) {
 //    then POST it from there to tools/recv.py (port 8765), which writes into tools/data/.
 //    On google.com:   location.href = 'http://localhost:8811/#D=' + btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
 //    On localhost:    fetch('http://127.0.0.1:8765/desc.b64', {method: 'POST', body: location.hash.slice(3)})
+
+// 4. HOURS (D-06): p[203][0] = this week's opening hours, 7 days:
+//      day = [name, 1..7 (Mon..Sun), [y,m,d], [[text, [[h, m?], [h, m?]]], ...], ...]
+//      "Closed" has no times; an empty end [] means midnight. Holiday weeks can differ.
+//    Places: Ruben's from localStorage.__all603 (id = 'rb' + unsigned cid[1]); own places from
+//    localStorage.__own ({id: {name, lat, lng, gm}}): cid ['0', gm] works, only the second half is needed.
+//    Each day is stored as "HHMM-HHMM,HHMM-HHMM" ("" closed, "0000-2400" 24 hours), saved in
+//    localStorage.__hrs = {id: [Mon..Sun] | null}. ~670 places at 1.1-1.6 s each: keep the tab in
+//    front, or Chrome slows its timers to one request every few seconds.
+//    Export it as hours.b64 (step 3), then run `python tools/build_hours.py` to write hours.js.
