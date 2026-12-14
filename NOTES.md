@@ -44,8 +44,10 @@ and reading the place panel; results were checked by distance (matches over ~3 k
   Marché aux Puces de Saint-Ouen (a flea market), Cortesia (Google's match was 10 km away, dropped).
 - Parque Güell is on Ruben's list but is a park.
 - Ruben's list: 108 places without a price: Google lists none for them (checked 2026-12-14, also on the Maps page itself).
-  2 without a photo or rating: Ericks Pankakor (no longer on Google) and Restaurante Torrão (its Google listing is empty;
-  a "Torrão" in Valdigem is 6.3 km from the pin, see D-07). R. Conselheiro Januário 151 is a street address, so no rating.
+  Ericks Pankakor has no photo or rating (no longer on Google). R. Conselheiro Januário 151 is a street address, so no rating.
+- Hand fixes in `tools/data/ruben.tsv` and `desc.b64` (Dec 14 2026). Redo them after a fresh fetch of Ruben's list:
+  Semente and Aqui às 5 (photo, rating, category filled in); Restaurante Torrão now uses the Google listing in
+  Valdigem (cid 1408796791365736485; Ruben's own pin pointed to an empty listing 6.3 km away; the user confirmed it's the same place).
 - Google's internal endpoints can change; `google_fetch.js` documents the field positions as of Dec 2026.
 
 ## Ideas and plans
